@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4] - 2026-12-30
+
+### Added
+
+- RTL of `npu_top` for `ARR`/`PAR` of 8 and 16: AXI4-Lite registers, DMA and compute queues with FENCE, AXI4 DMA engine, systolic array core and vector unit.
+- `rtl/rtl.f` and `rtl/Makefile` with Verilator lint and Questa compile targets.
+- README section on the RTL layout and checks.
+
 ## [0.1.2] - 2026-12-30
 
 ### Added
