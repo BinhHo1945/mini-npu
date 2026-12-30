@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1] - 2026-12-30
+
+### Added
+
+- Integer golden model for command admission, DMA and all compute operations.
+- Pytest checks for worked examples, arithmetic, layouts and transfer geometry.
+
 ## [0.1.0] - 2026-12-30
 
 ### Added
