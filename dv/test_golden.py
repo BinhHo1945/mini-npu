@@ -171,3 +171,80 @@ def test_demo_timing():
     recipe = [Vector(op, 64) for op in [Op.LN] * 2 + [Op.LINEAR] * 8 + [Op.ATTN] + [Op.ADD] * 2 + [Op.GELU] * 4]
     recipe.append(Vector(Op.LINEAR, 64, kb=4))
     assert sum(latency(cmd, 8, 8) for cmd in recipe) == 22016
+
+def test_control_a1_sampled_edges():
+    """Check all rows of the §8.3 worked cycle sequence at sampled edges."""
+    from golden import ControlModel
+
+    model = ControlModel(8, 8)
+    s0 = model.step(push=Gemm(8, 8, 8).words())
+    assert not s0.cu_busy and s0.status == 1 and s0.push_response == 0
+    s1 = model.step()
+    assert s1.compute_level == 1 and s1.cu_busy and s1.compute_issued
+    for cycle in range(2, 48):
+        sample = model.step()
+        assert sample.cycle == cycle and sample.cu_busy and sample.done == 0
+        assert not sample.compute_issued and sample.compute_level == 0
+    s48 = model.step()
+    assert s48.cycle == 48 and s48.done == 1 and s48.status == 1
+
+
+def test_control_fence_and_parallel_retire():
+    """Finish both engines at one edge, then retire a queued barrier exactly once."""
+    from golden import ControlModel
+
+    model = ControlModel(8, 8)
+    load = Dma(Op.LOAD, Mem.VU_T, 0, 0, 0, 1, 1, 0)
+    model.step(push=load.words())
+    assert model.step(push=Vector(Op.ADD, 1).words()).dma_issued
+    assert model.step(push=(0, 0, 0, 0, 0)).compute_issued
+    model.step(push=Vector(Op.GELU, 1).words())
+    for _ in range(2):
+        assert model.step().cu_busy
+    active = model.step(dma_done=True)
+    assert active.cu_busy and active.dma_busy and active.done == 0
+    barrier = model.step()
+    assert barrier.fence_retired and barrier.done == 2 and barrier.status == 0
+    after = model.step()
+    assert after.compute_issued and after.done == 3 and not after.dma_busy
+
+
+def test_control_error_overlap_and_recovery():
+    """Discard queued and coincident PUSH while compute issued at e finishes."""
+    from golden import BusError, ControlModel
+
+    model = ControlModel(16, 16)
+    load = Dma(Op.LOAD, Mem.VU_P, 0, 0x70, 0, 1, 1, 0)
+    model.step(push=load.words())
+    assert model.step(push=Vector(Op.GELU, 1).words()).dma_issued
+    sampled = model.step(push=(0, 0, 0, 0, 0), fault=BusError(3, 0x70, False))
+    assert sampled.compute_issued and sampled.push_response == 0 and sampled.status == 12
+    pending = model.step(push=(15, 0, 0, 0, 0))
+    assert pending.status == 0x36 and pending.err_addr == 0x70 and pending.push_response == 2
+    assert pending.compute_level == pending.dma_level == pending.done == 0
+    assert model.step(clear=True).last_reject == 1
+    assert model.step().status == 4
+    assert model.step().status == 4
+    assert model.step().status == 4
+    assert model.step().done == 1
+
+
+def test_control_full_at_issue_and_wrap():
+    """Reject sampled full level even on a dequeue edge, and qualify modulo DONE."""
+    from golden import ControlModel
+
+    model = ControlModel(8, 8)
+    command = Vector(Op.ADD, 1).words()
+    model.step(push=Vector(Op.LN, 1).words())
+    for _ in range(16):
+        assert model.step(push=command).push_response == 0
+    for _ in range(48):
+        model.step()
+    boundary = model.step(push=command)
+    assert boundary.compute_level == 16 and boundary.compute_issued and boundary.push_response == 2
+    assert model.step().compute_level == 15
+    model.reset()
+    model.done = 0xFFFFFFFF
+    model.step(push=(0, 0, 0, 0, 0))
+    assert model.step().done == 0xFFFFFFFF
+    assert model.step().done == 0

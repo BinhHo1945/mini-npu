@@ -5,6 +5,7 @@ Operation: Execute serially in an order consistent with FENCE. Report compute
 T independently of DUT events. No values are assumed for undefined records.
 """
 
+from collections import deque
 from dataclasses import dataclass
 from enum import IntEnum
 from math import isqrt
@@ -466,3 +467,130 @@ class Model:
                        for x in row] for row in a]
         for row, output in enumerate(result):
             self.records[Mem.VU_T, command.dst * 64 + row] = pack_i8(output)
+
+@dataclass(frozen=True)
+class BusError:
+    """First bad response and address of the AXI burst that just terminated."""
+
+    response: int
+    address: int
+    write: bool
+
+
+@dataclass(frozen=True)
+class Sample:
+    """Port-observable state sampled at the rising edge that ends cycle c."""
+
+    cycle: int
+    cu_busy: bool
+    dma_busy: bool
+    dma_level: int
+    compute_level: int
+    done: int
+    status: int
+    err_addr: int
+    last_reject: int
+    push_response: int | None
+    compute_issued: bool
+    dma_issued: bool
+    fence_retired: bool
+
+
+class ControlModel:
+    """Architectural timing oracle for accepted transactions, SPEC §§6, 8 and 9.
+
+    Feed the final busy cycle of an observed successful DMA to dma_done.
+    Feed a failed burst's terminal handshake to fault. The model predicts
+    compute and FENCE cycles independently of DUT outputs and DMA latency.
+    """
+
+    def __init__(self, arr: int, par: int):
+        if arr not in (8, 16) or par not in (8, 16):
+            raise ValueError("ARR and PAR must be 8 or 16")
+        self.arr = arr
+        self.par = par
+        self.cycle = 0
+        self.reset()
+
+    def reset(self):
+        """Reset architectural queue and command-retirement state."""
+        self.dma_queue: deque[Dma | Op] = deque()
+        self.compute_queue: deque[Gemm | Vector | Op] = deque()
+        self.dma_active = False
+        self.compute_left = 0
+        self.done = 0
+        self.reject = 0
+        self.error: BusError | None = None
+
+    def step(self, *, push: Sequence[int] | None = None, dma_done=False,
+             fault: BusError | None = None, clear=False) -> Sample:
+        """Return c's pre-update sample, then apply the events of edge c."""
+        dma_head = self.dma_queue[0] if self.dma_queue else None
+        compute_head = self.compute_queue[0] if self.compute_queue else None
+        can_fence = (dma_head == Op.FENCE and compute_head == Op.FENCE
+                     and not self.dma_active and not self.compute_left)
+        dma_issue = not self.dma_active and isinstance(dma_head, Dma)
+        compute_issue = not self.compute_left and isinstance(compute_head, (Gemm, Vector))
+        cu_busy = bool(self.compute_left or compute_issue)
+        dma_busy = bool(self.dma_active or dma_issue)
+
+        if (dma_done or fault is not None) and not dma_busy:
+            raise ValueError("DMA terminal event without an executing command")
+        if dma_done and fault is not None:
+            raise ValueError("one DMA cannot complete and fail at the same edge")
+
+        # Admission checks use the levels before any same-edge issue or retirement.
+        reason = 0
+        push_response = None
+        if push is not None:
+            reason = rejection(push, self.arr, err=self.error is not None,
+                               dma=len(self.dma_queue), compute=len(self.compute_queue))
+            if fault is not None and self.error is None and reason:
+                raise ValueError("unspecified ERR-014 precedence against an otherwise rejected PUSH")
+            push_response = 2 if reason else 0
+
+        idle = not (cu_busy or dma_busy or self.dma_queue or self.compute_queue)
+        status = int(idle) | int(cu_busy) << 2 | int(dma_busy) << 3
+        if self.error is not None:
+            status |= 2 | self.error.response << 4 | int(self.error.write) << 6
+        sample = Sample(self.cycle, cu_busy, dma_busy, len(self.dma_queue), len(self.compute_queue),
+                        self.done, status, self.error.address if self.error else 0,
+                        self.reject, push_response, compute_issue, dma_issue, can_fence)
+
+        # A simultaneous error cancels queued work after any compute issue at c.
+        if can_fence:
+            self.dma_queue.popleft()
+            self.compute_queue.popleft()
+        if dma_issue:
+            self.dma_queue.popleft()
+            self.dma_active = True
+        if compute_issue:
+            self.compute_queue.popleft()
+            self.compute_left = latency(compute_head, self.arr, self.par) + 2
+        if cu_busy:
+            self.compute_left -= 1
+        compute_done = cu_busy and self.compute_left == 0
+        self.done = (self.done + int(can_fence) + int(dma_done) + int(compute_done)) & 0xFFFFFFFF
+
+        # The destination command of an otherwise admissible edge-e PUSH is discarded.
+        if fault is not None:
+            self.error = fault
+            self.dma_queue.clear()
+            self.compute_queue.clear()
+            self.dma_active = False
+        else:
+            if dma_done:
+                self.dma_active = False
+            if clear:
+                self.error = None
+            if push is not None:
+                if reason:
+                    self.reject = reason
+                else:
+                    command = decode(push)
+                    if command == Op.FENCE or isinstance(command, Dma):
+                        self.dma_queue.append(command)
+                    if command == Op.FENCE or isinstance(command, (Gemm, Vector)):
+                        self.compute_queue.append(command)
+        self.cycle += 1
+        return sample
