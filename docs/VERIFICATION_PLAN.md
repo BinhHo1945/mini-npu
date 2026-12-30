@@ -11,6 +11,7 @@ The keywords **shall**, **shall not**, **should** and **may** follow [RFC 2119](
 | Revision | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-30 | Initial verification plan. |
+| 1.1 | 2026-12-30 | Record tool probes, timing qualification and RTL availability. |
 
 ## 1. Introduction
 
@@ -37,10 +38,12 @@ The keywords **shall**, **shall not**, **should** and **may** follow [RFC 2119](
 
 | Item | Status |
 |---|---|
-| RTL file list | `rtl/rtl.f` was absent at plan baseline. DUT compile, lint, simulation and code coverage depend on this input. |
-| Questa | Tools identify Altera Starter FSE 2025.2. Probe supported features when first used. |
-| Python | MSYS2 UCRT64 Python imports pytest and NumPy. |
-| Code coverage | Try `vlog +cover` / `vsim -coverage` then Verilator `--coverage`. Use summary results only. Record the reason if neither runs. |
+| RTL file list | `rtl/rtl.f` now feeds Questa compilation and Verilator -Wall lint for both configurations. |
+| Questa | Starter FSE 2025.2 compiled and linted the DV SystemVerilog sources with zero warnings. The standalone checker elaborated and accepted the §8.3 pin sequence. An early busy deassertion in a corrupted sequence triggered A12 at E47. |
+| Verilator | UCRT64 provides 5.054. RTL lint passed at `ARR/PAR=8` and `ARR/PAR=16`. |
+| Python | MSYS2 UCRT64 Python imports pytest and NumPy. The golden/control unit suite and all default seeded vector generation ran on both configurations. |
+| License | The installed Questa license permits one simulation session at a time. Execute jobs serially. |
+| Code coverage | Questa saves a DUT-only coverage database. Collect one reproducible seed for each testpoint except the concurrency, GEMM stress and soak tests, whose full functional runs remain in the matrix. Exercise instrumented GEMM through the MNIST workload. Use T05 seed 2 to sample DMA geometry separately from the maximum-row workload. Try `vlog +cover` / `vsim -coverage` then Verilator `--coverage`. Use summary results only. Record the reason if neither runs. [Verilator coverage reporting](https://verilator.org/guide/latest/exe_verilator_coverage.html). |
 | Optional SVA | Avoid reliance on bind, cover, assume or restrict. Use explicit instances and antecedent counters. |
 
 ## 3. Traceability matrix
@@ -238,13 +241,14 @@ Every applicable bin shall reach 100% in both configurations. Coverage counters 
 | DONE_CNT wrap at DUT ports | Requires 2^32 retirements from reset with no preload port. Qualify modulo arithmetic in Python and record the port-only runtime limitation. |
 | Failed DMA and busy-reset destination data | Contents undefined by §9.2 and RST-004. Verify control/restart and reload known data. |
 | QUE-007 conflicts | Data undefined. Apply only applicable protocol properties if such a scenario is exercised. |
-| Direct internal state, reset wiring, synthesis | Use port history, reset offsets, retained data and lint. Internal stage identity and reset wiring lack observable ports. Synthesis is outside §1.2. |
+| Direct internal state, reset wiring, synthesis | Use port history, reset offsets, retained data and lint. Internal stage identity, equal-value writes to hidden records, dependency checks without observable effects, and reset wiring lack visible ports. Synthesis is outside §1.2. |
 
 ## 7. Reference model
 
 | Area | Directive |
 |---|---|
 | Arithmetic | Use Python integers, stated signed wrap, exact RNE, literal LUT, integer square root, floor division, saturation and ordered clamp. |
+| Control | Use an independent sampled Python model for acceptance priority, two FIFOs, issue and retire cycles, FENCE, modulo DONE_CNT and bus-error effects. Supply the last busy DMA cycle from observations when cross-validating. |
 | Data movement | Encode commands and records from §§5–6. Model ordered DMA geometry and byte images separately from DUT timing. Track initialized and undefined bytes. |
 | Cross-validation | Check all Appendix A examples, hand-derived signed ties and masks, widened NumPy dot products as sanity, and pytest properties for rounding, packing and DMA geometry. |
 | Vectors | Record test/config/seed, port stimulus, expected data, guard regions and computed T. Validate input file format and bounds. |
@@ -275,7 +279,7 @@ The equivalent literal SVA sequence for this isolated example is `busy[*47] ##1 
 | Item | Directive |
 |---|---|
 | Targets | Provide compile, run, regress, golden, cov, report, selfcheck, lint, ci and clean. CI shall run golden, lint, checker qualification, regression, traceability and report. |
-| Execution | Run simulators in sim_out. Support TEST, CFG, SEED, SEEDS, +VERBOSE and +WAVE. Use per-test and global watchdogs. Rerun failing tuples with waves and retain the original failure status. |
+| Execution | Use `make -C dv ci` for sign-off and `make -C dv run TEST=T05 SEED=1 CFG=arr8` for replay. Run simulators in sim_out. Support TEST, CFG, SEED, SEEDS, +VERBOSE and +WAVE. Resume only passing tuples tied to the same committed RTL and unchanged DV inputs. Use per-test and global watchdogs. Rerun failing tuples with waves and retain the original failure status. |
 | Result | Require clean return and ALL TESTS PASSED. Treat TEST FINISHED WITH, TIMEOUT, missing pass marker and assertion failure as failures. Include test, seed, config, index, cycle, expected, observed and spec section in mismatches. |
 | Checker qualification | Deliberately corrupt each comparison category and every assertion using checker inputs. Verify detection and antecedent activation without modifying or stubbing DUT. |
 | Traceability | Check requirements against spec codes. Validate links and bidirectional equivalence of mandatory plan coverage groups and sign-off list. |
@@ -290,7 +294,7 @@ The equivalent literal SVA sequence for this isolated example is `busy[*47] ##1 
 | §9.1, ERR-014 | ERR-014 says a same-edge PUSH with err=0 responds OKAY. §9.1 rejects invalid commands and full queues from pre-edge state. The precedence for an otherwise rejected coincident PUSH needs clarification. | Check ERR-014 with an otherwise admissible command. Leave colliding invalid/full expectations open. |
 | §8.3, §9.2 | A compute command issued in the failing DMA response cycle must complete. | Check same-edge issue and already-active cases with independent source records. |
 | §3.2, §9.3 | Release reset in the negedge drive window for a stable high value at the first eligible rising edge. | Test first-cycle access and asynchronous output clear separately. |
-| §§4, 7.1, 7.6, 11 | Direct observation limits include DONE wrap, SA wrap, internal phases and reset wiring. | Record exclusions listed in §6. |
+| §§4, 7.1, 7.6, 11 | Direct observation limits include DONE wrap, SA wrap, internal phases and reset wiring. In a continuous DMA busy interval the exact retire edge can be ambiguous until the next observable burst or CSR snapshot. | Record exclusions listed in §6. |
 | Appendix B | Input selection, training parameters and weight external strides are workload details. | Record chosen values, use deterministic seeds and compare bit-exact DUT bytes. Report dataset acquisition failures. |
 | Appendix C | Weights, input and scaling parameters are workload choices. | Record chosen values. Check the listed slots, sequence and timing. |
-| §§11–12 | DUT regression needs the source file list and a working simulator license. | Record environment blockers and keep DUT sign-off pending. |
+| §§11–12 | DUT regression needs the source file list and a working simulator license. | Record environment blockers and keep DUT sign-off pending when an input is unavailable. |

@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.1.6] - 2026-12-30
+
+### Changed
+
+- Publish the passing 246-run sign-off for both array configurations.
+
+### Fixed
+
+- Normalize space-padded Questa assertion IDs when recording or resuming a run.
+
+## [0.1.5] - 2026-12-30
+
+### Added
+
+- Resume support for passing CI tuples with unchanged RTL revision and DV inputs.
+
+### Changed
+
+- Collect DUT-only code coverage from representative tests while retaining the full functional seed matrix.
+
+### Fixed
+
+- Resolve the Questa work library through a run-local INI file.
+- Check only the completed write burst against stored data when reset interrupts the B response, and check the untouched suffix.
+- Record individual reserved-opcode and invalid-field coverage after their rejection checks pass.
+- Keep sign-off pending while any planned replay or checker qualification lacks a passing result.
+
 ## [0.1.4] - 2026-12-30
 
 ### Added
@@ -7,6 +34,18 @@
 - RTL of `npu_top` for `ARR`/`PAR` of 8 and 16: AXI4-Lite registers, DMA and compute queues with FENCE, AXI4 DMA engine, systolic array core and vector unit.
 - `rtl/rtl.f` and `rtl/Makefile` with Verilator lint and Questa compile targets.
 - README section on the RTL layout and checks.
+
+## [0.1.3] - 2026-12-30
+
+### Added
+
+- Top-level SystemVerilog testbench, AXI memory responder and black-box assertions.
+- Seeded vector programs for all planned tests, including the MNIST and transformer demos.
+- Regression, fault qualification, coverage merge, traceability and sign-off reporting.
+
+### Changed
+
+- Recorded checker probes, tool availability and port-only limits in the verification plan.
 
 ## [0.1.2] - 2026-12-30
 
