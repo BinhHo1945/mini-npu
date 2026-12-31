@@ -3,14 +3,15 @@
 | Field | Value |
 |---|---|
 | Document ID | NPU-SPEC |
-| Version | 1.0 |
-| Date | 2026-12-29 |
+| Version | 1.1 |
+| Date | 2026-12-30 |
 | Status | FROZEN |
 | Audience | RTL design engineer, design verification (DV) engineer |
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-29 | Initial frozen specification. |
+| 1.1 | 2026-12-30 | ERR-014: define the precedence against a `PUSH` rejected by section 9.1. |
 
 Any change requires a version bump and a new history row.
 
@@ -467,7 +468,7 @@ A burst fails if any `rresp[1]` of its beats, or its `bresp[1]`, is 1. Let cycle
 | ERR-011 | From cycle e+1: `err = 1`, `dma_busy = 0`, both queues empty. `STATUS[5:4]` holds the first failing response code, `STATUS[6]` the direction and `ERR_ADDR` the burst address. |
 | ERR-012 | A compute command issued in or before cycle e shall complete normally. |
 | ERR-013 | The failed command and discarded entries shall not count in `DONE_CNT`. |
-| ERR-014 | A `PUSH` accepted in cycle e with `err = 0` responds `OKAY` and its command is discarded. |
+| ERR-014 | A `PUSH` accepted in cycle e with `err = 0` that section 9.1 does not reject responds `OKAY` and its command is discarded. A `PUSH` accepted in cycle e that section 9.1 rejects responds `SLVERR` and updates `REJECT` (ERR-001). |
 | ERR-015 | A write of `CTRL` with bit 0 = 1 accepted in cycle c shall give `err = 0`, `STATUS[6:4] = 0` and `ERR_ADDR = 0` from c+1. With `err = 0` it has no effect. |
 
 Destination contents of a failed command are undefined.

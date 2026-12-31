@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.9] - 2026-12-30
+
+### Changed
+
+- Specification 1.1: a `PUSH` rejected by section 9.1 on a bus error edge responds `SLVERR` and updates `REJECT` (ERR-014).
+
 ## [0.1.8] - 2026-12-30
 
 ### Changed
