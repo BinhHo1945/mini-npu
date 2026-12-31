@@ -13,16 +13,16 @@ RTL revision: 2c29b41.
 
 ## Environment and build
 
-| Check | Result | Evidence |
+| Check | Result | Detail |
 |---|---|---|
 | pytest | PASS | 602 passed in 1.08s |
-| questa_compile | PASS | sim_out\mini_npu_signoff\questa_compile\vlog.log |
-| questa_dv_lint | PASS | sim_out\mini_npu_signoff\questa_dv_lint\vlog.log |
-| questa_lint | PASS | sim_out\mini_npu_signoff\questa_lint\vlog.log |
+| questa_compile | PASS | — |
+| questa_dv_lint | PASS | — |
+| questa_lint | PASS | — |
 | t04_rejection_coverage | PASS | Both configurations observed the 20 classified rejection bins after their checks passed. |
 | t12_reset_store_oracle | PASS | Seed 1 replay passed on both configurations after comparing the completed burst and verifying the unchanged suffix. |
-| verilator_lint_arr16 | PASS | sim_out\mini_npu_signoff\verilator_lint_arr16\lint.log |
-| verilator_lint_arr8 | PASS | sim_out\mini_npu_signoff\verilator_lint_arr8\lint.log |
+| verilator_lint_arr16 | PASS | — |
+| verilator_lint_arr8 | PASS | — |
 | RTL code coverage | PASS | Questa DUT code coverage from 24 representative test runs |
 
 arr8 Branches                      3236      3215        21         1    99.35%
@@ -61,254 +61,254 @@ Uncovered RTL code points remain unclassified. The isolation rules allow coverag
 
 ## Run matrix
 
-| Configuration | Test | Seed | Result | Evidence |
-|---|---|---:|---|---|
-| arr16 | T01 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr16\T01\seed-1\run.log |
-| arr16 | T02 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr16\T02\seed-1\run.log |
-| arr16 | T02 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr16\T02\seed-2\run.log |
-| arr16 | T02 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr16\T02\seed-3\run.log |
-| arr16 | T02 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr16\T02\seed-4\run.log |
-| arr16 | T02 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr16\T02\seed-5\run.log |
-| arr16 | T02 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr16\T02\seed-6\run.log |
-| arr16 | T02 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr16\T02\seed-7\run.log |
-| arr16 | T02 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr16\T02\seed-8\run.log |
-| arr16 | T02 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr16\T02\seed-9\run.log |
-| arr16 | T02 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr16\T02\seed-10\run.log |
-| arr16 | T03 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr16\T03\seed-1\run.log |
-| arr16 | T03 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr16\T03\seed-2\run.log |
-| arr16 | T03 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr16\T03\seed-3\run.log |
-| arr16 | T03 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr16\T03\seed-4\run.log |
-| arr16 | T03 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr16\T03\seed-5\run.log |
-| arr16 | T03 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr16\T03\seed-6\run.log |
-| arr16 | T03 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr16\T03\seed-7\run.log |
-| arr16 | T03 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr16\T03\seed-8\run.log |
-| arr16 | T03 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr16\T03\seed-9\run.log |
-| arr16 | T03 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr16\T03\seed-10\run.log |
-| arr16 | T04 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr16\T04\seed-1\run.log |
-| arr16 | T04 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr16\T04\seed-2\run.log |
-| arr16 | T04 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr16\T04\seed-3\run.log |
-| arr16 | T04 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr16\T04\seed-4\run.log |
-| arr16 | T04 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr16\T04\seed-5\run.log |
-| arr16 | T04 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr16\T04\seed-6\run.log |
-| arr16 | T04 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr16\T04\seed-7\run.log |
-| arr16 | T04 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr16\T04\seed-8\run.log |
-| arr16 | T04 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr16\T04\seed-9\run.log |
-| arr16 | T04 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr16\T04\seed-10\run.log |
-| arr16 | T05 | 1 | PASS | sim_out\mini_npu_signoff\regress\arr16\T05\seed-1\run.log |
-| arr16 | T05 | 2 | PASS | sim_out\mini_npu_signoff\code_coverage\arr16\T05\seed-2\run.log |
-| arr16 | T05 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr16\T05\seed-3\run.log |
-| arr16 | T05 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr16\T05\seed-4\run.log |
-| arr16 | T05 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr16\T05\seed-5\run.log |
-| arr16 | T05 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr16\T05\seed-6\run.log |
-| arr16 | T05 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr16\T05\seed-7\run.log |
-| arr16 | T05 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr16\T05\seed-8\run.log |
-| arr16 | T05 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr16\T05\seed-9\run.log |
-| arr16 | T05 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr16\T05\seed-10\run.log |
-| arr16 | T06 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr16\T06\seed-1\run.log |
-| arr16 | T06 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr16\T06\seed-2\run.log |
-| arr16 | T06 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr16\T06\seed-3\run.log |
-| arr16 | T06 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr16\T06\seed-4\run.log |
-| arr16 | T06 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr16\T06\seed-5\run.log |
-| arr16 | T06 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr16\T06\seed-6\run.log |
-| arr16 | T06 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr16\T06\seed-7\run.log |
-| arr16 | T06 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr16\T06\seed-8\run.log |
-| arr16 | T06 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr16\T06\seed-9\run.log |
-| arr16 | T06 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr16\T06\seed-10\run.log |
-| arr16 | T07 | 1 | PASS | sim_out\mini_npu_signoff\regress\arr16\T07\seed-1\run.log |
-| arr16 | T07 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr16\T07\seed-2\run.log |
-| arr16 | T07 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr16\T07\seed-3\run.log |
-| arr16 | T07 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr16\T07\seed-4\run.log |
-| arr16 | T07 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr16\T07\seed-5\run.log |
-| arr16 | T07 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr16\T07\seed-6\run.log |
-| arr16 | T07 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr16\T07\seed-7\run.log |
-| arr16 | T07 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr16\T07\seed-8\run.log |
-| arr16 | T07 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr16\T07\seed-9\run.log |
-| arr16 | T07 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr16\T07\seed-10\run.log |
-| arr16 | T08 | 1 | PASS | sim_out\mini_npu_signoff\regress\arr16\T08\seed-1\run.log |
-| arr16 | T08 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr16\T08\seed-2\run.log |
-| arr16 | T08 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr16\T08\seed-3\run.log |
-| arr16 | T08 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr16\T08\seed-4\run.log |
-| arr16 | T08 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr16\T08\seed-5\run.log |
-| arr16 | T08 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr16\T08\seed-6\run.log |
-| arr16 | T08 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr16\T08\seed-7\run.log |
-| arr16 | T08 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr16\T08\seed-8\run.log |
-| arr16 | T08 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr16\T08\seed-9\run.log |
-| arr16 | T08 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr16\T08\seed-10\run.log |
-| arr16 | T09 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr16\T09\seed-1\run.log |
-| arr16 | T09 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr16\T09\seed-2\run.log |
-| arr16 | T09 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr16\T09\seed-3\run.log |
-| arr16 | T09 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr16\T09\seed-4\run.log |
-| arr16 | T09 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr16\T09\seed-5\run.log |
-| arr16 | T09 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr16\T09\seed-6\run.log |
-| arr16 | T09 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr16\T09\seed-7\run.log |
-| arr16 | T09 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr16\T09\seed-8\run.log |
-| arr16 | T09 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr16\T09\seed-9\run.log |
-| arr16 | T09 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr16\T09\seed-10\run.log |
-| arr16 | T10 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr16\T10\seed-1\run.log |
-| arr16 | T10 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr16\T10\seed-2\run.log |
-| arr16 | T10 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr16\T10\seed-3\run.log |
-| arr16 | T10 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr16\T10\seed-4\run.log |
-| arr16 | T10 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr16\T10\seed-5\run.log |
-| arr16 | T10 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr16\T10\seed-6\run.log |
-| arr16 | T10 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr16\T10\seed-7\run.log |
-| arr16 | T10 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr16\T10\seed-8\run.log |
-| arr16 | T10 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr16\T10\seed-9\run.log |
-| arr16 | T10 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr16\T10\seed-10\run.log |
-| arr16 | T11 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr16\T11\seed-1\run.log |
-| arr16 | T11 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr16\T11\seed-2\run.log |
-| arr16 | T11 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr16\T11\seed-3\run.log |
-| arr16 | T11 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr16\T11\seed-4\run.log |
-| arr16 | T11 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr16\T11\seed-5\run.log |
-| arr16 | T11 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr16\T11\seed-6\run.log |
-| arr16 | T11 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr16\T11\seed-7\run.log |
-| arr16 | T11 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr16\T11\seed-8\run.log |
-| arr16 | T11 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr16\T11\seed-9\run.log |
-| arr16 | T11 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr16\T11\seed-10\run.log |
-| arr16 | T12 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr16\T12\seed-1\run.log |
-| arr16 | T12 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr16\T12\seed-2\run.log |
-| arr16 | T12 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr16\T12\seed-3\run.log |
-| arr16 | T12 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr16\T12\seed-4\run.log |
-| arr16 | T12 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr16\T12\seed-5\run.log |
-| arr16 | T12 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr16\T12\seed-6\run.log |
-| arr16 | T12 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr16\T12\seed-7\run.log |
-| arr16 | T12 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr16\T12\seed-8\run.log |
-| arr16 | T12 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr16\T12\seed-9\run.log |
-| arr16 | T12 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr16\T12\seed-10\run.log |
-| arr16 | T13 | 1 | PASS | sim_out\mini_npu_signoff\regress\arr16\T13\seed-1\run.log |
-| arr16 | T13 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr16\T13\seed-2\run.log |
-| arr16 | T13 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr16\T13\seed-3\run.log |
-| arr16 | T13 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr16\T13\seed-4\run.log |
-| arr16 | T13 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr16\T13\seed-5\run.log |
-| arr16 | T13 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr16\T13\seed-6\run.log |
-| arr16 | T13 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr16\T13\seed-7\run.log |
-| arr16 | T13 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr16\T13\seed-8\run.log |
-| arr16 | T13 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr16\T13\seed-9\run.log |
-| arr16 | T13 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr16\T13\seed-10\run.log |
-| arr16 | T14 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr16\T14\seed-1\run.log |
-| arr16 | T15 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr16\T15\seed-1\run.log |
-| arr8 | T01 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr8\T01\seed-1\run.log |
-| arr8 | T02 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr8\T02\seed-1\run.log |
-| arr8 | T02 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr8\T02\seed-2\run.log |
-| arr8 | T02 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr8\T02\seed-3\run.log |
-| arr8 | T02 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr8\T02\seed-4\run.log |
-| arr8 | T02 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr8\T02\seed-5\run.log |
-| arr8 | T02 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr8\T02\seed-6\run.log |
-| arr8 | T02 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr8\T02\seed-7\run.log |
-| arr8 | T02 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr8\T02\seed-8\run.log |
-| arr8 | T02 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr8\T02\seed-9\run.log |
-| arr8 | T02 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr8\T02\seed-10\run.log |
-| arr8 | T03 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr8\T03\seed-1\run.log |
-| arr8 | T03 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr8\T03\seed-2\run.log |
-| arr8 | T03 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr8\T03\seed-3\run.log |
-| arr8 | T03 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr8\T03\seed-4\run.log |
-| arr8 | T03 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr8\T03\seed-5\run.log |
-| arr8 | T03 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr8\T03\seed-6\run.log |
-| arr8 | T03 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr8\T03\seed-7\run.log |
-| arr8 | T03 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr8\T03\seed-8\run.log |
-| arr8 | T03 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr8\T03\seed-9\run.log |
-| arr8 | T03 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr8\T03\seed-10\run.log |
-| arr8 | T04 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr8\T04\seed-1\run.log |
-| arr8 | T04 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr8\T04\seed-2\run.log |
-| arr8 | T04 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr8\T04\seed-3\run.log |
-| arr8 | T04 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr8\T04\seed-4\run.log |
-| arr8 | T04 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr8\T04\seed-5\run.log |
-| arr8 | T04 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr8\T04\seed-6\run.log |
-| arr8 | T04 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr8\T04\seed-7\run.log |
-| arr8 | T04 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr8\T04\seed-8\run.log |
-| arr8 | T04 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr8\T04\seed-9\run.log |
-| arr8 | T04 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr8\T04\seed-10\run.log |
-| arr8 | T05 | 1 | PASS | sim_out\mini_npu_signoff\regress\arr8\T05\seed-1\run.log |
-| arr8 | T05 | 2 | PASS | sim_out\mini_npu_signoff\code_coverage\arr8\T05\seed-2\run.log |
-| arr8 | T05 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr8\T05\seed-3\run.log |
-| arr8 | T05 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr8\T05\seed-4\run.log |
-| arr8 | T05 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr8\T05\seed-5\run.log |
-| arr8 | T05 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr8\T05\seed-6\run.log |
-| arr8 | T05 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr8\T05\seed-7\run.log |
-| arr8 | T05 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr8\T05\seed-8\run.log |
-| arr8 | T05 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr8\T05\seed-9\run.log |
-| arr8 | T05 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr8\T05\seed-10\run.log |
-| arr8 | T06 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr8\T06\seed-1\run.log |
-| arr8 | T06 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr8\T06\seed-2\run.log |
-| arr8 | T06 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr8\T06\seed-3\run.log |
-| arr8 | T06 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr8\T06\seed-4\run.log |
-| arr8 | T06 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr8\T06\seed-5\run.log |
-| arr8 | T06 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr8\T06\seed-6\run.log |
-| arr8 | T06 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr8\T06\seed-7\run.log |
-| arr8 | T06 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr8\T06\seed-8\run.log |
-| arr8 | T06 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr8\T06\seed-9\run.log |
-| arr8 | T06 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr8\T06\seed-10\run.log |
-| arr8 | T07 | 1 | PASS | sim_out\mini_npu_signoff\regress\arr8\T07\seed-1\run.log |
-| arr8 | T07 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr8\T07\seed-2\run.log |
-| arr8 | T07 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr8\T07\seed-3\run.log |
-| arr8 | T07 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr8\T07\seed-4\run.log |
-| arr8 | T07 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr8\T07\seed-5\run.log |
-| arr8 | T07 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr8\T07\seed-6\run.log |
-| arr8 | T07 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr8\T07\seed-7\run.log |
-| arr8 | T07 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr8\T07\seed-8\run.log |
-| arr8 | T07 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr8\T07\seed-9\run.log |
-| arr8 | T07 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr8\T07\seed-10\run.log |
-| arr8 | T08 | 1 | PASS | sim_out\mini_npu_signoff\regress\arr8\T08\seed-1\run.log |
-| arr8 | T08 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr8\T08\seed-2\run.log |
-| arr8 | T08 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr8\T08\seed-3\run.log |
-| arr8 | T08 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr8\T08\seed-4\run.log |
-| arr8 | T08 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr8\T08\seed-5\run.log |
-| arr8 | T08 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr8\T08\seed-6\run.log |
-| arr8 | T08 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr8\T08\seed-7\run.log |
-| arr8 | T08 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr8\T08\seed-8\run.log |
-| arr8 | T08 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr8\T08\seed-9\run.log |
-| arr8 | T08 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr8\T08\seed-10\run.log |
-| arr8 | T09 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr8\T09\seed-1\run.log |
-| arr8 | T09 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr8\T09\seed-2\run.log |
-| arr8 | T09 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr8\T09\seed-3\run.log |
-| arr8 | T09 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr8\T09\seed-4\run.log |
-| arr8 | T09 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr8\T09\seed-5\run.log |
-| arr8 | T09 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr8\T09\seed-6\run.log |
-| arr8 | T09 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr8\T09\seed-7\run.log |
-| arr8 | T09 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr8\T09\seed-8\run.log |
-| arr8 | T09 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr8\T09\seed-9\run.log |
-| arr8 | T09 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr8\T09\seed-10\run.log |
-| arr8 | T10 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr8\T10\seed-1\run.log |
-| arr8 | T10 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr8\T10\seed-2\run.log |
-| arr8 | T10 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr8\T10\seed-3\run.log |
-| arr8 | T10 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr8\T10\seed-4\run.log |
-| arr8 | T10 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr8\T10\seed-5\run.log |
-| arr8 | T10 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr8\T10\seed-6\run.log |
-| arr8 | T10 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr8\T10\seed-7\run.log |
-| arr8 | T10 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr8\T10\seed-8\run.log |
-| arr8 | T10 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr8\T10\seed-9\run.log |
-| arr8 | T10 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr8\T10\seed-10\run.log |
-| arr8 | T11 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr8\T11\seed-1\run.log |
-| arr8 | T11 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr8\T11\seed-2\run.log |
-| arr8 | T11 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr8\T11\seed-3\run.log |
-| arr8 | T11 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr8\T11\seed-4\run.log |
-| arr8 | T11 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr8\T11\seed-5\run.log |
-| arr8 | T11 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr8\T11\seed-6\run.log |
-| arr8 | T11 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr8\T11\seed-7\run.log |
-| arr8 | T11 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr8\T11\seed-8\run.log |
-| arr8 | T11 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr8\T11\seed-9\run.log |
-| arr8 | T11 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr8\T11\seed-10\run.log |
-| arr8 | T12 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr8\T12\seed-1\run.log |
-| arr8 | T12 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr8\T12\seed-2\run.log |
-| arr8 | T12 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr8\T12\seed-3\run.log |
-| arr8 | T12 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr8\T12\seed-4\run.log |
-| arr8 | T12 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr8\T12\seed-5\run.log |
-| arr8 | T12 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr8\T12\seed-6\run.log |
-| arr8 | T12 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr8\T12\seed-7\run.log |
-| arr8 | T12 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr8\T12\seed-8\run.log |
-| arr8 | T12 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr8\T12\seed-9\run.log |
-| arr8 | T12 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr8\T12\seed-10\run.log |
-| arr8 | T13 | 1 | PASS | sim_out\mini_npu_signoff\regress\arr8\T13\seed-1\run.log |
-| arr8 | T13 | 2 | PASS | sim_out\mini_npu_signoff\regress\arr8\T13\seed-2\run.log |
-| arr8 | T13 | 3 | PASS | sim_out\mini_npu_signoff\regress\arr8\T13\seed-3\run.log |
-| arr8 | T13 | 4 | PASS | sim_out\mini_npu_signoff\regress\arr8\T13\seed-4\run.log |
-| arr8 | T13 | 5 | PASS | sim_out\mini_npu_signoff\regress\arr8\T13\seed-5\run.log |
-| arr8 | T13 | 6 | PASS | sim_out\mini_npu_signoff\regress\arr8\T13\seed-6\run.log |
-| arr8 | T13 | 7 | PASS | sim_out\mini_npu_signoff\regress\arr8\T13\seed-7\run.log |
-| arr8 | T13 | 8 | PASS | sim_out\mini_npu_signoff\regress\arr8\T13\seed-8\run.log |
-| arr8 | T13 | 9 | PASS | sim_out\mini_npu_signoff\regress\arr8\T13\seed-9\run.log |
-| arr8 | T13 | 10 | PASS | sim_out\mini_npu_signoff\regress\arr8\T13\seed-10\run.log |
-| arr8 | T14 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr8\T14\seed-1\run.log |
-| arr8 | T15 | 1 | PASS | sim_out\mini_npu_signoff\code_coverage\arr8\T15\seed-1\run.log |
+| Configuration | Test | Seed | Result |
+|---|---|---:|---|
+| arr16 | T01 | 1 | PASS |
+| arr16 | T02 | 1 | PASS |
+| arr16 | T02 | 2 | PASS |
+| arr16 | T02 | 3 | PASS |
+| arr16 | T02 | 4 | PASS |
+| arr16 | T02 | 5 | PASS |
+| arr16 | T02 | 6 | PASS |
+| arr16 | T02 | 7 | PASS |
+| arr16 | T02 | 8 | PASS |
+| arr16 | T02 | 9 | PASS |
+| arr16 | T02 | 10 | PASS |
+| arr16 | T03 | 1 | PASS |
+| arr16 | T03 | 2 | PASS |
+| arr16 | T03 | 3 | PASS |
+| arr16 | T03 | 4 | PASS |
+| arr16 | T03 | 5 | PASS |
+| arr16 | T03 | 6 | PASS |
+| arr16 | T03 | 7 | PASS |
+| arr16 | T03 | 8 | PASS |
+| arr16 | T03 | 9 | PASS |
+| arr16 | T03 | 10 | PASS |
+| arr16 | T04 | 1 | PASS |
+| arr16 | T04 | 2 | PASS |
+| arr16 | T04 | 3 | PASS |
+| arr16 | T04 | 4 | PASS |
+| arr16 | T04 | 5 | PASS |
+| arr16 | T04 | 6 | PASS |
+| arr16 | T04 | 7 | PASS |
+| arr16 | T04 | 8 | PASS |
+| arr16 | T04 | 9 | PASS |
+| arr16 | T04 | 10 | PASS |
+| arr16 | T05 | 1 | PASS |
+| arr16 | T05 | 2 | PASS |
+| arr16 | T05 | 3 | PASS |
+| arr16 | T05 | 4 | PASS |
+| arr16 | T05 | 5 | PASS |
+| arr16 | T05 | 6 | PASS |
+| arr16 | T05 | 7 | PASS |
+| arr16 | T05 | 8 | PASS |
+| arr16 | T05 | 9 | PASS |
+| arr16 | T05 | 10 | PASS |
+| arr16 | T06 | 1 | PASS |
+| arr16 | T06 | 2 | PASS |
+| arr16 | T06 | 3 | PASS |
+| arr16 | T06 | 4 | PASS |
+| arr16 | T06 | 5 | PASS |
+| arr16 | T06 | 6 | PASS |
+| arr16 | T06 | 7 | PASS |
+| arr16 | T06 | 8 | PASS |
+| arr16 | T06 | 9 | PASS |
+| arr16 | T06 | 10 | PASS |
+| arr16 | T07 | 1 | PASS |
+| arr16 | T07 | 2 | PASS |
+| arr16 | T07 | 3 | PASS |
+| arr16 | T07 | 4 | PASS |
+| arr16 | T07 | 5 | PASS |
+| arr16 | T07 | 6 | PASS |
+| arr16 | T07 | 7 | PASS |
+| arr16 | T07 | 8 | PASS |
+| arr16 | T07 | 9 | PASS |
+| arr16 | T07 | 10 | PASS |
+| arr16 | T08 | 1 | PASS |
+| arr16 | T08 | 2 | PASS |
+| arr16 | T08 | 3 | PASS |
+| arr16 | T08 | 4 | PASS |
+| arr16 | T08 | 5 | PASS |
+| arr16 | T08 | 6 | PASS |
+| arr16 | T08 | 7 | PASS |
+| arr16 | T08 | 8 | PASS |
+| arr16 | T08 | 9 | PASS |
+| arr16 | T08 | 10 | PASS |
+| arr16 | T09 | 1 | PASS |
+| arr16 | T09 | 2 | PASS |
+| arr16 | T09 | 3 | PASS |
+| arr16 | T09 | 4 | PASS |
+| arr16 | T09 | 5 | PASS |
+| arr16 | T09 | 6 | PASS |
+| arr16 | T09 | 7 | PASS |
+| arr16 | T09 | 8 | PASS |
+| arr16 | T09 | 9 | PASS |
+| arr16 | T09 | 10 | PASS |
+| arr16 | T10 | 1 | PASS |
+| arr16 | T10 | 2 | PASS |
+| arr16 | T10 | 3 | PASS |
+| arr16 | T10 | 4 | PASS |
+| arr16 | T10 | 5 | PASS |
+| arr16 | T10 | 6 | PASS |
+| arr16 | T10 | 7 | PASS |
+| arr16 | T10 | 8 | PASS |
+| arr16 | T10 | 9 | PASS |
+| arr16 | T10 | 10 | PASS |
+| arr16 | T11 | 1 | PASS |
+| arr16 | T11 | 2 | PASS |
+| arr16 | T11 | 3 | PASS |
+| arr16 | T11 | 4 | PASS |
+| arr16 | T11 | 5 | PASS |
+| arr16 | T11 | 6 | PASS |
+| arr16 | T11 | 7 | PASS |
+| arr16 | T11 | 8 | PASS |
+| arr16 | T11 | 9 | PASS |
+| arr16 | T11 | 10 | PASS |
+| arr16 | T12 | 1 | PASS |
+| arr16 | T12 | 2 | PASS |
+| arr16 | T12 | 3 | PASS |
+| arr16 | T12 | 4 | PASS |
+| arr16 | T12 | 5 | PASS |
+| arr16 | T12 | 6 | PASS |
+| arr16 | T12 | 7 | PASS |
+| arr16 | T12 | 8 | PASS |
+| arr16 | T12 | 9 | PASS |
+| arr16 | T12 | 10 | PASS |
+| arr16 | T13 | 1 | PASS |
+| arr16 | T13 | 2 | PASS |
+| arr16 | T13 | 3 | PASS |
+| arr16 | T13 | 4 | PASS |
+| arr16 | T13 | 5 | PASS |
+| arr16 | T13 | 6 | PASS |
+| arr16 | T13 | 7 | PASS |
+| arr16 | T13 | 8 | PASS |
+| arr16 | T13 | 9 | PASS |
+| arr16 | T13 | 10 | PASS |
+| arr16 | T14 | 1 | PASS |
+| arr16 | T15 | 1 | PASS |
+| arr8 | T01 | 1 | PASS |
+| arr8 | T02 | 1 | PASS |
+| arr8 | T02 | 2 | PASS |
+| arr8 | T02 | 3 | PASS |
+| arr8 | T02 | 4 | PASS |
+| arr8 | T02 | 5 | PASS |
+| arr8 | T02 | 6 | PASS |
+| arr8 | T02 | 7 | PASS |
+| arr8 | T02 | 8 | PASS |
+| arr8 | T02 | 9 | PASS |
+| arr8 | T02 | 10 | PASS |
+| arr8 | T03 | 1 | PASS |
+| arr8 | T03 | 2 | PASS |
+| arr8 | T03 | 3 | PASS |
+| arr8 | T03 | 4 | PASS |
+| arr8 | T03 | 5 | PASS |
+| arr8 | T03 | 6 | PASS |
+| arr8 | T03 | 7 | PASS |
+| arr8 | T03 | 8 | PASS |
+| arr8 | T03 | 9 | PASS |
+| arr8 | T03 | 10 | PASS |
+| arr8 | T04 | 1 | PASS |
+| arr8 | T04 | 2 | PASS |
+| arr8 | T04 | 3 | PASS |
+| arr8 | T04 | 4 | PASS |
+| arr8 | T04 | 5 | PASS |
+| arr8 | T04 | 6 | PASS |
+| arr8 | T04 | 7 | PASS |
+| arr8 | T04 | 8 | PASS |
+| arr8 | T04 | 9 | PASS |
+| arr8 | T04 | 10 | PASS |
+| arr8 | T05 | 1 | PASS |
+| arr8 | T05 | 2 | PASS |
+| arr8 | T05 | 3 | PASS |
+| arr8 | T05 | 4 | PASS |
+| arr8 | T05 | 5 | PASS |
+| arr8 | T05 | 6 | PASS |
+| arr8 | T05 | 7 | PASS |
+| arr8 | T05 | 8 | PASS |
+| arr8 | T05 | 9 | PASS |
+| arr8 | T05 | 10 | PASS |
+| arr8 | T06 | 1 | PASS |
+| arr8 | T06 | 2 | PASS |
+| arr8 | T06 | 3 | PASS |
+| arr8 | T06 | 4 | PASS |
+| arr8 | T06 | 5 | PASS |
+| arr8 | T06 | 6 | PASS |
+| arr8 | T06 | 7 | PASS |
+| arr8 | T06 | 8 | PASS |
+| arr8 | T06 | 9 | PASS |
+| arr8 | T06 | 10 | PASS |
+| arr8 | T07 | 1 | PASS |
+| arr8 | T07 | 2 | PASS |
+| arr8 | T07 | 3 | PASS |
+| arr8 | T07 | 4 | PASS |
+| arr8 | T07 | 5 | PASS |
+| arr8 | T07 | 6 | PASS |
+| arr8 | T07 | 7 | PASS |
+| arr8 | T07 | 8 | PASS |
+| arr8 | T07 | 9 | PASS |
+| arr8 | T07 | 10 | PASS |
+| arr8 | T08 | 1 | PASS |
+| arr8 | T08 | 2 | PASS |
+| arr8 | T08 | 3 | PASS |
+| arr8 | T08 | 4 | PASS |
+| arr8 | T08 | 5 | PASS |
+| arr8 | T08 | 6 | PASS |
+| arr8 | T08 | 7 | PASS |
+| arr8 | T08 | 8 | PASS |
+| arr8 | T08 | 9 | PASS |
+| arr8 | T08 | 10 | PASS |
+| arr8 | T09 | 1 | PASS |
+| arr8 | T09 | 2 | PASS |
+| arr8 | T09 | 3 | PASS |
+| arr8 | T09 | 4 | PASS |
+| arr8 | T09 | 5 | PASS |
+| arr8 | T09 | 6 | PASS |
+| arr8 | T09 | 7 | PASS |
+| arr8 | T09 | 8 | PASS |
+| arr8 | T09 | 9 | PASS |
+| arr8 | T09 | 10 | PASS |
+| arr8 | T10 | 1 | PASS |
+| arr8 | T10 | 2 | PASS |
+| arr8 | T10 | 3 | PASS |
+| arr8 | T10 | 4 | PASS |
+| arr8 | T10 | 5 | PASS |
+| arr8 | T10 | 6 | PASS |
+| arr8 | T10 | 7 | PASS |
+| arr8 | T10 | 8 | PASS |
+| arr8 | T10 | 9 | PASS |
+| arr8 | T10 | 10 | PASS |
+| arr8 | T11 | 1 | PASS |
+| arr8 | T11 | 2 | PASS |
+| arr8 | T11 | 3 | PASS |
+| arr8 | T11 | 4 | PASS |
+| arr8 | T11 | 5 | PASS |
+| arr8 | T11 | 6 | PASS |
+| arr8 | T11 | 7 | PASS |
+| arr8 | T11 | 8 | PASS |
+| arr8 | T11 | 9 | PASS |
+| arr8 | T11 | 10 | PASS |
+| arr8 | T12 | 1 | PASS |
+| arr8 | T12 | 2 | PASS |
+| arr8 | T12 | 3 | PASS |
+| arr8 | T12 | 4 | PASS |
+| arr8 | T12 | 5 | PASS |
+| arr8 | T12 | 6 | PASS |
+| arr8 | T12 | 7 | PASS |
+| arr8 | T12 | 8 | PASS |
+| arr8 | T12 | 9 | PASS |
+| arr8 | T12 | 10 | PASS |
+| arr8 | T13 | 1 | PASS |
+| arr8 | T13 | 2 | PASS |
+| arr8 | T13 | 3 | PASS |
+| arr8 | T13 | 4 | PASS |
+| arr8 | T13 | 5 | PASS |
+| arr8 | T13 | 6 | PASS |
+| arr8 | T13 | 7 | PASS |
+| arr8 | T13 | 8 | PASS |
+| arr8 | T13 | 9 | PASS |
+| arr8 | T13 | 10 | PASS |
+| arr8 | T14 | 1 | PASS |
+| arr8 | T15 | 1 | PASS |
 
 ## Assertion results
 

@@ -1,10 +1,10 @@
 # Mini NPU Verification Plan
 
-The keywords **shall**, **shall not**, **should** and **may** follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
+The keywords **shall**, **shall not**, **should** and **may** follow RFC 2119.
 
 | Field | Value |
 |---|---|
-| Baseline | [NPU-SPEC](SPEC.md), version 1.0, frozen 2026-12-29 |
+| Baseline | NPU-SPEC, version 1.0, frozen 2026-12-29 |
 | DUT | `npu_top` |
 | Configurations | `arr8` (ARR=8, PAR=8), `arr16` (ARR=16, PAR=16) |
 
@@ -19,14 +19,14 @@ The keywords **shall**, **shall not**, **should** and **may** follow [RFC 2119](
 |---|---|
 | Goal | Demonstrate compliance through DUT ports in both configurations. |
 | Scope | All normative interface, register, memory, command, arithmetic, timing, error and reset rules. Include Appendices A–C as directed workloads. |
-| References | NPU-SPEC and its AMBA AXI/ACE reference govern the DUT. Follow the SystemVerilog testbench template with the project DV exceptions. Structure testpoints and coverage using the [OpenTitan Testplanner](https://opentitan.org/book/util/dvsim/doc/testplanner.html), [UART plan](https://opentitan.org/book/hw/ip/uart/data/uart_testplan.html) and [USBDEV plan](https://opentitan.org/book/hw/ip/usbdev/data/usbdev_testplan.html). |
+| References | NPU-SPEC and its AMBA AXI/ACE reference govern the DUT. Follow the SystemVerilog testbench template with the project DV exceptions. Structure testpoints and coverage using the OpenTitan Testplanner, UART plan and USBDEV plan. |
 | Exclusions | Synthesis, features in §13, formal and direct checks of informative microarchitecture in §7.6. |
 
 ## 2. DUT and verification environment
 
 | Component | Directive |
 |---|---|
-| Testbench | Instantiate one DUT in `dv/tb_top.sv` per elaboration. Use `+TEST`, `+CFG` and `+SEED`. Reset before every independent test. Drive at negedge. |
+| Testbench | Instantiate one DUT in `tb_top.sv` per elaboration. Use `+TEST`, `+CFG` and `+SEED`. Reset before every independent test. Drive at negedge. |
 | Host | Schedule AW, W and AR independently. Hold valid and payload until handshake. Delay BREADY and RREADY and overlap independent reads and writes. |
 | AXI responder | Use a byte-addressed sparse image and independent expected image. Supply ideal and seeded-delay modes. Inject read responses by burst/beat and write responses by burst. Hold response payload through handshake. Reset the responder with the DUT. |
 | Scoreboard | Sample pre-edge CMD and queue state. Predict FIFO issue, barriers, compute retirement, error and status from port history. Match all bursts, byte lanes and results in order. Compare the entire modeled external image and protect untouched internal records with store-back guards. Check quiescence, rejected command side effects and X/Z. |
@@ -38,12 +38,12 @@ The keywords **shall**, **shall not**, **should** and **may** follow [RFC 2119](
 
 | Item | Status |
 |---|---|
-| RTL file list | `rtl/rtl.f` now feeds Questa compilation and Verilator -Wall lint for both configurations. |
+| RTL file list | `rtl.f` now feeds Questa compilation and Verilator -Wall lint for both configurations. |
 | Questa | Starter FSE 2025.2 compiled and linted the DV SystemVerilog sources with zero warnings. The standalone checker elaborated and accepted the §8.3 pin sequence. An early busy deassertion in a corrupted sequence triggered A12 at E47. |
 | Verilator | UCRT64 provides 5.054. RTL lint passed at `ARR/PAR=8` and `ARR/PAR=16`. |
 | Python | MSYS2 UCRT64 Python imports pytest and NumPy. The golden/control unit suite and all default seeded vector generation ran on both configurations. |
 | License | The installed Questa license permits one simulation session at a time. Execute jobs serially. |
-| Code coverage | Questa saves a DUT-only coverage database. Collect one reproducible seed for each testpoint except the concurrency, GEMM stress and soak tests, whose full functional runs remain in the matrix. Exercise instrumented GEMM through the MNIST workload. Use T05 seed 2 to sample DMA geometry separately from the maximum-row workload. Try `vlog +cover` / `vsim -coverage` then Verilator `--coverage`. Use summary results only. Record the reason if neither runs. [Verilator coverage reporting](https://verilator.org/guide/latest/exe_verilator_coverage.html). |
+| Code coverage | Questa saves a DUT-only coverage database. Collect one reproducible seed for each testpoint except the concurrency, GEMM stress and soak tests, whose full functional runs remain in the matrix. Exercise instrumented GEMM through the MNIST workload. Use T05 seed 2 to sample DMA geometry separately from the maximum-row workload. Try `vlog +cover` / `vsim -coverage` then Verilator `--coverage`. Use summary results only. Record the reason if neither runs. |
 | Optional SVA | Avoid reliance on bind, cover, assume or restrict. Use explicit instances and antecedent counters. |
 
 ## 3. Traceability matrix
@@ -279,11 +279,11 @@ The equivalent literal SVA sequence for this isolated example is `busy[*47] ##1 
 | Item | Directive |
 |---|---|
 | Targets | Provide compile, run, regress, golden, cov, report, selfcheck, lint, ci and clean. CI shall run golden, lint, checker qualification, regression, traceability and report. |
-| Execution | Use `make -C dv ci` for sign-off and `make -C dv run TEST=T05 SEED=1 CFG=arr8` for replay. Run simulators in sim_out. Support TEST, CFG, SEED, SEEDS, +VERBOSE and +WAVE. Resume only passing tuples tied to the same committed RTL and unchanged DV inputs. Use per-test and global watchdogs. Rerun failing tuples with waves and retain the original failure status. |
+| Execution | Use `make ci` for sign-off and `make run TEST=T05 SEED=1 CFG=arr8` for replay. Run simulators outside the source tree. Support TEST, CFG, SEED, SEEDS, +VERBOSE and +WAVE. Resume only passing tuples tied to the same committed RTL and unchanged DV inputs. Use per-test and global watchdogs. Rerun failing tuples with waves and retain the original failure status. |
 | Result | Require clean return and ALL TESTS PASSED. Treat TEST FINISHED WITH, TIMEOUT, missing pass marker and assertion failure as failures. Include test, seed, config, index, cycle, expected, observed and spec section in mismatches. |
 | Checker qualification | Deliberately corrupt each comparison category and every assertion using checker inputs. Verify detection and antecedent activation without modifying or stubbing DUT. |
 | Traceability | Check requirements against spec codes. Validate links and bidirectional equivalence of mandatory plan coverage groups and sign-off list. |
-| Report | Generate dv/results/summary.md with all tuples, assertion counts, total/per-group bins, holes/reasons, open/closed bugs and limitations. |
+| Report | Generate summary.md with all tuples, assertion counts, total/per-group bins, holes/reasons, open/closed bugs and limitations. |
 | Closure | Require both configurations clean and complete, all required bins hit or explicitly excluded, each assertion exercised, both demos bit-exact and all open findings dispositioned. Report code coverage summary and unexplained holes. |
 | Bugs | Put spec-confirmed RTL defects in local BUG-NNN reports. Retest the original tuple and full regression after correction. Fix and record DV defects without disabling a test. |
 
