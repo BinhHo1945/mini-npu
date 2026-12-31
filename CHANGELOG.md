@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.7] - 2026-12-30
+
+### Added
+
+- Frozen Mini NPU specification.
+
+### Changed
+
+- Rewrite the README with the architecture, verification results and commands.
+- Remove file paths and external links from the documentation.
+
 ## [0.1.6] - 2026-12-30
 
 ### Changed
@@ -32,7 +43,7 @@
 ### Added
 
 - RTL of `npu_top` for `ARR`/`PAR` of 8 and 16: AXI4-Lite registers, DMA and compute queues with FENCE, AXI4 DMA engine, systolic array core and vector unit.
-- `rtl/rtl.f` and `rtl/Makefile` with Verilator lint and Questa compile targets.
+- RTL source list and Makefile with Verilator lint and Questa compile targets.
 - README section on the RTL layout and checks.
 
 ## [0.1.3] - 2026-12-30
