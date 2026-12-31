@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.11] - 2026-12-31
+
+### Added
+
+- Cover ERR-014 admission, invalid commands, full target queues and rejection priority on failing AXI read and write handshakes.
+- Generate per-scenario ERR-014 sign-off evidence from both configurations.
+
+### Fixed
+
+- Preserve the pre-edge PUSH rejection and REJECT update on a coincident DMA failure in the golden control model and black-box checker.
+- Include the frozen specification in regression checkpoint identity.
+
 ## [0.1.10] - 2026-12-30
 
 ### Changed

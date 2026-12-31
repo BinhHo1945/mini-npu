@@ -83,6 +83,7 @@ module tb_top #(
     bit first_after_reset, untimed_compute;
     int preceding_opcode = -1;
     int pending_opcode, last_push_cycle, last_fault_cycle;
+    logic last_push_err;
     bit probe_fence, read_failure_seen;
     bit verbose;
     int hits [string];
@@ -585,6 +586,7 @@ module tb_top #(
         if (rst_n) begin
             if (sampled_write && s_axil_awaddr == 8'h34 && s_axil_wstrb == 4'hf) begin
                 last_push_cycle = cycle;
+                last_push_err = err;
                 if (probe_fence)
                     hit($sformatf("G03.fence_busy.%0d", {cu_busy, dma_busy}));
             end
@@ -647,6 +649,7 @@ module tb_top #(
         probe_fence = 1'b0;
         last_fault_cycle = -1;
         last_push_cycle = -1;
+        last_push_err = 1'b0;
         armed_t = -1;
         untimed_compute = 1'b0;
         accumulated_bound = 0;
@@ -800,9 +803,11 @@ module tb_top #(
         hit("G02.read_before_write");
     endtask
 
-    // Align a host PUSH to a held failing terminal R beat. Releasing one
+    // Align a host PUSH to the held failing RLAST or B handshake. Releasing one
     // edge after acceptance instead aligns the compute issue with the failure.
-    task automatic align_failure_push(input bit compute, input logic [31:0] words[5], input int t);
+    task automatic align_failure_push(
+        input bit compute, input int reason, input logic [31:0] words[5], input int t
+    );
         int elapsed;
         if (hold_response != 1)
             vector_error("aligned failing PUSH requires a held terminal response");
@@ -810,20 +815,25 @@ module tb_top #(
             host_write(8'h20 + 8'(4 * index), words[index], 4'hf, 2'b00, 0, 0, 0);
         elapsed = 0;
         while (!(read_beats > 0 && read_beat == read_beats - 1 &&
-                 current_read_index == inject_burst && read_pause == 0) && elapsed < CHANNEL_LIMIT) begin
+                 current_read_index == inject_burst && read_pause == 0) &&
+               !(b_pending && current_write_index == inject_burst && b_pause == 0) &&
+               elapsed < CHANNEL_LIMIT) begin
             step();
             elapsed++;
         end
         if (elapsed == CHANNEL_LIMIT)
-            vector_error("failing terminal read beat did not reach hold point");
+            vector_error("failing terminal response did not reach hold point");
         armed_t = t;
         pending_opcode = int'(words[0][3:0]);
         if (compute)
             release_after_push = 1'b1;
         else
             hold_response = 0;
-        host_write(8'h34, 32'b0, 4'hf, 2'b00, 0, 0, 0);
-        if (last_fault_cycle == last_push_cycle + int'(compute))
+        host_write(8'h34, 32'b0, 4'hf, reason == 0 ? 2'b00 : 2'b10, 0, 0, 0);
+        chk_bits("err014_alignment", "9.2 ERR-014", 128'(last_push_cycle + int'(compute)),
+                 128'(last_fault_cycle));
+        chk_bits("err014_pre_edge_error", "9.2 ERR-014", 128'd0, 128'(last_push_err));
+        if (reason == 0 && last_fault_cycle == last_push_cycle + int'(compute) && last_push_err === 1'b0)
             hit(compute ? "G06.error_compute_issue" : "G06.same_edge_push");
     endtask
 
@@ -1033,10 +1043,11 @@ module tb_top #(
                     secondary_error_code = 2'(d1);
                 end
                 "X": begin
-                    argc = $fscanf(vector_file, "%d %h %h %h %h %h %d",
-                                   d0, words[0], words[1], words[2], words[3], words[4], t);
-                    if (argc != 7) vector_error("malformed X");
-                    align_failure_push(1'(d0), words, t);
+                    argc = $fscanf(vector_file, "%d %d %h %h %h %h %h %d",
+                                   d0, d1, words[0], words[1], words[2], words[3], words[4], t);
+                    if (argc != 8 || !(d0 inside {0, 1}) || !(d1 inside {0, 2, 3}))
+                        vector_error("malformed X");
+                    align_failure_push(1'(d0), d1, words, t);
                 end
                 "Q": begin
                     if ($fscanf(vector_file, "%d", d0) != 1 || d0 < 0 || d0 > 3)

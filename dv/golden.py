@@ -1,4 +1,4 @@
-"""Purpose: Model the NPU-SPEC 1.0 command encodings, records and exact arithmetic.
+"""Purpose: Model the NPU-SPEC 1.1 command encodings, records and exact arithmetic.
 Ports/Parameters: ARR and PAR are 8 or 16. A command is five unsigned 32-bit
 words. A memory record is an immutable little-endian byte string.
 Operation: Execute serially in an order consistent with FENCE. Report compute
@@ -545,8 +545,6 @@ class ControlModel:
         if push is not None:
             reason = rejection(push, self.arr, err=self.error is not None,
                                dma=len(self.dma_queue), compute=len(self.compute_queue))
-            if fault is not None and self.error is None and reason:
-                raise ValueError("unspecified ERR-014 precedence against an otherwise rejected PUSH")
             push_response = 2 if reason else 0
 
         idle = not (cu_busy or dma_busy or self.dma_queue or self.compute_queue)
@@ -572,7 +570,11 @@ class ControlModel:
         compute_done = cu_busy and self.compute_left == 0
         self.done = (self.done + int(can_fence) + int(dma_done) + int(compute_done)) & 0xFFFFFFFF
 
-        # The destination command of an otherwise admissible edge-e PUSH is discarded.
+        # ERR-001 still records pre-edge rejection when the failing burst flushes the queues.
+        if reason:
+            self.reject = reason
+
+        # ERR-014 discards an otherwise admissible edge-e PUSH.
         if fault is not None:
             self.error = fault
             self.dma_queue.clear()
@@ -583,14 +585,11 @@ class ControlModel:
                 self.dma_active = False
             if clear:
                 self.error = None
-            if push is not None:
-                if reason:
-                    self.reject = reason
-                else:
-                    command = decode(push)
-                    if command == Op.FENCE or isinstance(command, Dma):
-                        self.dma_queue.append(command)
-                    if command == Op.FENCE or isinstance(command, (Gemm, Vector)):
-                        self.compute_queue.append(command)
+            if push is not None and not reason:
+                command = decode(push)
+                if command == Op.FENCE or isinstance(command, Dma):
+                    self.dma_queue.append(command)
+                if command == Op.FENCE or isinstance(command, (Gemm, Vector)):
+                    self.compute_queue.append(command)
         self.cycle += 1
         return sample

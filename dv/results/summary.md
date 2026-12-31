@@ -1,6 +1,6 @@
 # Mini NPU Verification Summary
 
-NPU-SPEC 1.0 applies to arr8 and arr16.
+NPU-SPEC 1.1 applies to arr8 and arr16.
 
 RTL revision: 2c29b41.
 
@@ -15,7 +15,7 @@ RTL revision: 2c29b41.
 
 | Check | Result | Detail |
 |---|---|---|
-| pytest | PASS | 602 passed in 0.66s |
+| pytest | PASS | 616 passed in 0.78s |
 | questa_compile | PASS | — |
 | questa_dv_lint | PASS | — |
 | questa_lint | PASS | — |
@@ -37,9 +37,9 @@ arr8 FSM Transitions                 82        63        19         1    76.82%
 
 arr8 Statements                    3788      3786         2         1    99.94%
 
-arr8 Toggles                      67618     63568      4050         1    94.01%
+arr8 Toggles                      67618     63598      4020         1    94.05%
 
-arr8 Total coverage (filtered view): 95.41%
+arr8 Total coverage (filtered view): 95.42%
 
 arr16 Branches                      4251      4201        50         1    98.82%
 
@@ -53,19 +53,23 @@ arr16 FSM Transitions                 82        63        19         1    76.82%
 
 arr16 Statements                    5066      5057         9         1    99.82%
 
-arr16 Toggles                      99696     94973      4723         1    95.26%
+arr16 Toggles                      99696     94978      4718         1    95.26%
 
 arr16 Total coverage (filtered view): 95.36%
 
 Uncovered RTL code points remain unclassified. Aggregate FSM counts give no transition identities or reachability evidence. The verification plan records the supplemental port-level replay.
 
-## Error precedence
+## ERR-014 error precedence
 
-| Scenario | Result | Detail |
+| Scenario | Result | Checks at a failing read or write handshake |
 |---|---|---|
-| ERR-014 with an otherwise admissible PUSH | PASS | T06 observed an admissible FENCE on the terminating failing read handshake. It checked OKAY, queue flush and the completion count. |
-| ERR-014 with an invalid command | OPEN | §9.1 and §9.2 leave OKAY versus SLVERR precedence unresolved. |
-| ERR-014 with a full target queue | OPEN | §9.1 and §9.2 leave OKAY versus SLVERR precedence unresolved. |
+| Admissible FENCE | PASS | OKAY, retained REJECT and discarded FENCE. |
+| Invalid command | PASS | SLVERR and REJECT=2 with room in both queues. |
+| Full DMA queue | PASS | SLVERR and REJECT=3 for a valid LOAD. |
+| Full compute queue | PASS | SLVERR and REJECT=3 for a valid LN. |
+| FENCE with full DMA queue | PASS | SLVERR and REJECT=3 with room in compute. |
+| FENCE with full compute queue | PASS | SLVERR and REJECT=3 with room in DMA. |
+| Invalid command with both queues full | PASS | SLVERR and REJECT=2 before the full-queue rule. |
 
 ## Run matrix
 
@@ -322,22 +326,22 @@ Uncovered RTL code points remain unclassified. Aggregate FSM counts give no tran
 
 | ID | Attempts | Passed | Failed |
 |---|---:|---:|---:|
-| A01 | 11342112 | 11342112 | 0 |
-| A02 | 11341506 | 11341506 | 0 |
-| A03 | 11342112 | 11342112 | 0 |
-| A04 | 11341506 | 11341506 | 0 |
+| A01 | 12780352 | 12780352 | 0 |
+| A02 | 12779746 | 12779746 | 0 |
+| A03 | 12780352 | 12780352 | 0 |
+| A04 | 12779746 | 12779746 | 0 |
 | A05 | 140761 | 140761 | 0 |
-| A06 | 5615461 | 5615461 | 0 |
+| A06 | 6334581 | 6334581 | 0 |
 | A07 | 103201 | 103201 | 0 |
-| A08 | 377214 | 377214 | 0 |
-| A09 | 2457552 | 2457552 | 0 |
-| A10 | 873726 | 873726 | 0 |
-| A11 | 5206230 | 5206230 | 0 |
-| A12 | 11342112 | 11342112 | 0 |
+| A08 | 386814 | 386814 | 0 |
+| A09 | 2477952 | 2477952 | 0 |
+| A10 | 1018206 | 1018206 | 0 |
+| A11 | 5889190 | 5889190 | 0 |
+| A12 | 12780352 | 12780352 | 0 |
 | A13 | 3626 | 3626 | 0 |
-| A14 | 4343513 | 4343513 | 0 |
-| A15 | 11342112 | 11342112 | 0 |
-| A16 | 11342112 | 11342112 | 0 |
+| A14 | 4707173 | 4707173 | 0 |
+| A15 | 12780352 | 12780352 | 0 |
+| A16 | 12780352 | 12780352 | 0 |
 | A17 | 1614 | 1614 | 0 |
 | A18 | 1614 | 1614 | 0 |
 
@@ -383,7 +387,7 @@ Assertions with zero observed antecedents include none.
 | arr8 | G03 | 41 | 41 | PASS |
 | arr8 | G04 | 10 | 10 | PASS |
 | arr8 | G05 | 52 | 52 | PASS |
-| arr8 | G06 | 51 | 51 | PASS |
+| arr8 | G06 | 65 | 65 | PASS |
 | arr8 | G07 | 15 | 15 | PASS |
 | arr8 | G08 | 18 | 18 | PASS |
 | arr8 | G09 | 11 | 11 | PASS |
@@ -399,7 +403,7 @@ Assertions with zero observed antecedents include none.
 | arr16 | G03 | 41 | 41 | PASS |
 | arr16 | G04 | 10 | 10 | PASS |
 | arr16 | G05 | 52 | 52 | PASS |
-| arr16 | G06 | 51 | 51 | PASS |
+| arr16 | G06 | 65 | 65 | PASS |
 | arr16 | G07 | 15 | 15 | PASS |
 | arr16 | G08 | 18 | 18 | PASS |
 | arr16 | G09 | 11 | 11 | PASS |
@@ -411,7 +415,7 @@ Assertions with zero observed antecedents include none.
 | arr16 | G15 | 18 | 18 | PASS |
 | arr16 | G16 | 4 | 4 | PASS |
 
-The regression hit 3526/3526 mandatory configuration bins.
+The regression hit 3554/3554 mandatory configuration bins.
 
 ### Uncovered bins
 
@@ -425,7 +429,7 @@ All required functional bins were observed.
 
 ## Known limitations
 
-- See the verification plan for undefined behavior, the port-only observability limits, and the open precedence question for ERR-014.
+- See the verification plan for undefined behavior, the port-only observability limits, and RTL code coverage findings.
 - DUT regressions, checker fault detection and numeric coverage require an elaborated npu_top.
 - Code coverage must come from an RTL simulation using the authorized file list.
 

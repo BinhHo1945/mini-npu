@@ -11,6 +11,18 @@ import re
 from vectors import DIRECTED, TEST_IDS
 
 
+# Require both failing response channels for every SPEC 1.1 admission case.
+ERR014_SCENARIOS = {
+    "admitted": ("Admissible FENCE", "OKAY, retained REJECT and discarded FENCE."),
+    "invalid": ("Invalid command", "SLVERR and REJECT=2 with room in both queues."),
+    "dma_full": ("Full DMA queue", "SLVERR and REJECT=3 for a valid LOAD."),
+    "compute_full": ("Full compute queue", "SLVERR and REJECT=3 for a valid LN."),
+    "fence_dma_full": ("FENCE with full DMA queue", "SLVERR and REJECT=3 with room in compute."),
+    "fence_compute_full": ("FENCE with full compute queue", "SLVERR and REJECT=3 with room in DMA."),
+    "invalid_full": ("Invalid command with both queues full", "SLVERR and REJECT=2 before the full-queue rule."),
+}
+
+
 def required_bins():
     """Enumerate required values and applicable crosses by configuration."""
     groups = {
@@ -35,6 +47,8 @@ def required_bins():
         "G06": {"read_error", "write_error", "rejected", "first_error_wins", "error_compute_issue",
                 "same_edge_push", "ctrl_clear_noop", "recover", "both_full", "invalid_full", "error_invalid",
                 "exokay_read", "exokay_write",
+                *(f"err014.{scenario}.{direction}"
+                  for scenario in ERR014_SCENARIOS for direction in ("read", "write")),
                 *(f"reason.{reason}" for reason in (1, 2, 3)),
                 *(f"response.{direction}.{code}.{position}"
                   for direction in ("read", "write") for code in (2, 3) for position in ("first", "middle", "last")),
@@ -159,7 +173,7 @@ def write_report(root: Path, state: dict, bins: dict) -> bool:
                 })
     results = Counter(item["status"] for item in runs.values())
     lines = ["# Mini NPU Verification Summary", "",
-             "NPU-SPEC 1.0 applies to arr8 and arr16.", ""]
+             "NPU-SPEC 1.1 applies to arr8 and arr16.", ""]
     if state.get("rtl_revision"):
         lines.extend([f"RTL revision: {state['rtl_revision']}.", ""])
     if results["PENDING"] and state.get("pending_reason"):
@@ -192,16 +206,17 @@ def write_report(root: Path, state: dict, bins: dict) -> bool:
         lines.extend(["", "Uncovered RTL code points remain unclassified. "
                       "Aggregate FSM counts give no transition identities or reachability evidence. "
                       "The verification plan records the supplemental port-level replay."])
-    err014, detail = case_evidence(
-        runs, "T06", {"G06.same_edge_push"},
-        "T06 observed an admissible FENCE on the terminating failing read handshake. "
-        "It checked OKAY, queue flush and the completion count.",
-    )
-    lines.extend(["", "## Error precedence", "", "| Scenario | Result | Detail |", "|---|---|---|",
-                  f"| ERR-014 with an otherwise admissible PUSH | {err014} | {detail} |",
-                  "| ERR-014 with an invalid command | OPEN | §9.1 and §9.2 leave OKAY versus SLVERR precedence unresolved. |",
-                  "| ERR-014 with a full target queue | OPEN | §9.1 and §9.2 leave OKAY versus SLVERR precedence unresolved. |",
-                  "", "## Run matrix", "", "| Configuration | Test | Seed | Result |", "|---|---|---:|---|"])
+    lines.extend(["", "## ERR-014 error precedence", "",
+                  "| Scenario | Result | Checks at a failing read or write handshake |", "|---|---|---|"])
+    err014_results = []
+    for scenario, (label, expected) in ERR014_SCENARIOS.items():
+        status, detail = case_evidence(
+            runs, "T06", {f"G06.err014.{scenario}.{direction}" for direction in ("read", "write")}, expected,
+        )
+        err014_results.append(status)
+        lines.append(f"| {label} | {status} | {detail} |")
+
+    lines.extend(["", "## Run matrix", "", "| Configuration | Test | Seed | Result |", "|---|---|---:|---|"])
     for item in sorted(runs.values(), key=lambda item: (item["cfg"], item["test"], item["seed"])):
         lines.append(f"| {item['cfg']} | {item['test']} | {item['seed']} | {item['status']} |")
 
@@ -267,7 +282,7 @@ def write_report(root: Path, state: dict, bins: dict) -> bool:
         lines.append(f"| {path.name} | {match.group(1) if match else 'open'} |")
     lines.extend(["", "## Known limitations", "",
                   "- See the verification plan for undefined behavior, the port-only observability limits, "
-                  "and the open precedence question for ERR-014.",
+                  "and RTL code coverage findings.",
                   "- DUT regressions, checker fault detection and numeric coverage require an elaborated npu_top.",
                   "- Code coverage must come from an RTL simulation using the authorized file list."])
     checker_ids = {f"A{number:02d}" for number in range(1, 19)} | {
@@ -276,7 +291,7 @@ def write_report(root: Path, state: dict, bins: dict) -> bool:
     checked = {name for name, item in state["selfcheck"].items() if item["status"] == "PASS"}
     complete = (not holes and not vacuous and not results["FAIL"] and not results["BLOCKED"]
                 and not results["PENDING"] and checker_ids <= checked
-                and all(status == "PASS" for status in (t04[0], t12[0], err014)))
+                and all(status == "PASS" for status in (t04[0], t12[0], *err014_results)))
     lines.extend(["", f"Sign-off is {'PASS' if complete else 'PENDING'}.", ""])
     target = root / "dv" / "results" / "summary.md"
     target.parent.mkdir(parents=True, exist_ok=True)

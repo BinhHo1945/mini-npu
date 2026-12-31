@@ -407,7 +407,7 @@ def input_signature(revision):
     if revision is None:
         return None
     digest = hashlib.sha256(f"{revision}\n".encode("ascii"))
-    for path in (SVA, TB, DV / "vectors.py", DV / "golden.py", DV / "demos.py"):
+    for path in (ROOT / "docs" / "SPEC.md", SVA, TB, DV / "vectors.py", DV / "golden.py", DV / "demos.py"):
         digest.update(path.read_bytes())
     return digest.hexdigest()
 

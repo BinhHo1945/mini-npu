@@ -484,8 +484,7 @@ module npu_sva #(
                         else
                             uncertain = 1'b1;
                     end
-                    if (fault_now && !expected_error && reject_code != 0)
-                        uncertain = 1'b1;
+                    // ERR-014 preserves this pre-edge rejection on a terminating bus failure.
                     expected_write_code <= reject_code == 0 ? 2'b00 : 2'b10;
                     expected_write_check <= !uncertain;
                     if (uncertain)

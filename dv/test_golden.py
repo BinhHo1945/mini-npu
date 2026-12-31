@@ -1,7 +1,7 @@
 """Purpose: Qualify the model with Appendix A and independent exact oracles.
 Ports/Parameters: pytest selects both ARR/PAR configurations and corner values.
 Operation: Exercise packing, rejection, DMA, rounding and each compute opcode.
-Test cases: examples A.1–A.8, bounds, alias, mask, overlap and throughput formulas.
+Test cases: examples A.1–A.8, bounds, alias, mask, overlap, throughput formulas and ERR-014 admission.
 """
 
 from fractions import Fraction
@@ -227,6 +227,46 @@ def test_control_error_overlap_and_recovery():
     assert model.step().status == 4
     assert model.step().status == 4
     assert model.step().done == 1
+
+
+@pytest.mark.parametrize("arr", [8, 16])
+@pytest.mark.parametrize(("dma_full", "compute_full", "target", "reason"), [
+    (False, False, "fence", 0),
+    (False, False, "invalid", 2),
+    (True, False, "dma", 3),
+    (False, True, "compute", 3),
+    (True, False, "fence", 3),
+    (False, True, "fence", 3),
+    (True, True, "invalid", 2),
+])
+def test_control_error_push_uses_pre_edge_admission(arr, dma_full, compute_full, target, reason):
+    """Check pre-edge admission, post-edge REJECT and flush, and surviving compute."""
+    from golden import BusError, ControlModel
+
+    model = ControlModel(arr, arr)
+    transfer = Dma(Op.LOAD, Mem.VU_P, 64, 0x70, 0, 1, 1, 0).words()
+    compute = Vector(Op.LN, 64, dst=3).words()
+    model.step(push=transfer)
+    assert model.step(push=compute).dma_issued
+    assert model.step().compute_issued
+    for full, words in [(dma_full, transfer), (compute_full, compute)]:
+        for _ in range(16 if full else 0):
+            assert model.step(push=words).push_response == 0
+
+    push = {"fence": (0, 0, 0, 0, 0), "invalid": (15, 0, 0, 0, 0),
+            "dma": transfer, "compute": compute}[target]
+    before = model.step(push=push, fault=BusError(3, 0x70, False))
+    assert (before.dma_level, before.compute_level) == (16 * dma_full, 16 * compute_full)
+    assert before.status == 12 and before.last_reject == before.done == 0
+    assert before.push_response == (2 if reason else 0)
+    after = model.step()
+    assert (after.status, after.err_addr, after.last_reject) == (0x36, 0x70, reason)
+    assert after.dma_level == after.compute_level == after.done == 0
+    for _ in range(latency(Vector(Op.LN, 64, dst=3), arr, arr) + 2):
+        model.step()
+    assert model.step().done == 1
+    assert model.step(clear=True).last_reject == reason
+    assert model.step().status == 1
 
 
 def test_control_full_at_issue_and_wrap():

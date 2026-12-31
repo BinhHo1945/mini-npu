@@ -1,6 +1,6 @@
 """Purpose: Generate top-level stimulus and byte-exact expected vector programs.
 Ports/Parameters: test ID, array configuration, seed and output directory.
-Operation: Emit host transactions and independent DMA checks from NPU-SPEC 1.0.
+Operation: Emit host transactions and independent DMA checks from NPU-SPEC 1.1.
 Test cases: T01–T15 correspond to the verification plan.
 """
 
@@ -573,7 +573,7 @@ def test_errors(p):
             p.done += 1
         else:
             words, t = (0, 0, 0, 0, 0), -1
-        p.line("X", int(compute), *(f"{word:08x}" for word in words), t)
+        p.line("X", int(compute), 0, *(f"{word:08x}" for word in words), t)
         p.wait()
         p.read(8, 0x23)
         p.read(12, address)
@@ -581,7 +581,73 @@ def test_errors(p):
         p.write(4, 1)
         if compute:
             p.store(Mem.VU_T, 7 * 64, 4)
+    fault_push_admission(p)
     p.fence()
+
+
+def fault_push_admission(p):
+    """Exercise ERR-014 admission against each pre-edge queue state in scope."""
+    invalid = (15, 0, 0, 0, 0)
+    fence = (0, 0, 0, 0, 0)
+    compute = Vector(Op.LN, 64, dst=3)
+    p.vu_config([(64, 0)] * 64)
+    p.wait()
+    address = p.reserve(64)
+    p.seed_bytes(address, bytes([0xA5] * 64))
+    load = Dma(Op.LOAD, Mem.VU_P, 64, address, 0, 1, 1, 0)
+    store = Dma(Op.STORE, Mem.VU_T, 64, address, 0, 1, 1, 0)
+    invalid_load = Dma(Op.LOAD, Mem.VU_P, 64, address, 0, 0, 1, 0).words()
+    cases = (
+        ("admitted", False, False, fence, 0),
+        ("invalid", False, False, invalid, 2),
+        ("dma_full", True, False, load.words(), 3),
+        ("compute_full", False, True, compute.words(), 3),
+        ("fence_dma_full", True, False, fence, 3),
+        ("fence_compute_full", False, True, fence, 3),
+        ("invalid_full", True, True, invalid_load, 2),
+    )
+
+    # Hold the failing terminal response until command staging and CSR reads finish.
+    for direction, command, error_code in (("read", load, 2), ("write", store, 3)):
+        for scenario, dma_full, compute_full, words, reason in cases:
+            p.line("J", 1)
+            p._trace(command)
+            p.line("E", 0, 0, error_code)
+            p.push_words(command.words())
+            p.push(compute)
+
+            # Queued followers must be flushed. Their results and bursts are unexpected.
+            for full, queued in ((dma_full, load.words()), (compute_full, compute.words())):
+                for _ in range(16 if full else 0):
+                    p.push_words(queued)
+            p.read(0x14, (0x10 if dma_full else 0) | (0x1000 if compute_full else 0))
+
+            # Seed a different REJECT value before every update under test.
+            if reason == 2:
+                if dma_full:
+                    p.push_words(fence, 2)
+                    previous_reject = 3
+                else:
+                    # The preceding admissible case leaves the reason-1 probe in REJECT.
+                    previous_reject = 1
+            else:
+                p.push_words(invalid, 2)
+                previous_reject = 2
+            p.read(0x10, previous_reject)
+            p.line("X", 0, reason, *(f"{word:08x}" for word in words), -1)
+            p.read(0x10, reason or previous_reject)
+            p.read(0x14, 0)
+            p.wait()
+            p.read(8, 3 | (error_code << 4) | ((direction == "write") << 6))
+            p.read(12, address)
+            if direction == "write":
+                p.line("U")
+            p.push_words(invalid, 2)
+            p.read(0x10, 1)
+            p.write(4, 1)
+            p.read(8, 1)
+            p.store(Mem.VU_T, 3 * 64, 64)
+            p.cover(f"G06.err014.{scenario}.{direction}")
 
 
 def test_concurrent(p):
