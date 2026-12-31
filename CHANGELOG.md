@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.12] - 2026-12-31
+
+### Fixed
+
+- Update the coverage bin count in the README for the specification 1.1 sign-off.
+
 ## [0.1.11] - 2026-12-31
 
 ### Added

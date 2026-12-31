@@ -32,7 +32,7 @@ The top module is `npu_top`.
 
 A Python golden model, a SystemVerilog testbench with an AXI memory model and
 port-only assertions. Sign-off of RTL revision `2c29b41`: 246 of 246 simulation
-runs pass in both configurations, all 3526 mandatory coverage bins are hit and no
+runs pass in both configurations, all 3554 mandatory coverage bins are hit and no
 bug is recorded. The verification plan and the sign-off summary are part of the
 repository.
 
