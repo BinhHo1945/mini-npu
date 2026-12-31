@@ -389,19 +389,41 @@ def run_one(args, test, cfg, seed, *, library, self_id=0, score="", coverage=Fal
     return dict(base, **details)
 
 
-def input_signature():
-    """Identify the test implementation and committed RTL revision for replay."""
+def rtl_revision():
+    """Identify the committed RTL independently of documentation-only commits."""
     if not FILELIST.is_file():
         return None
-    revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, check=True)
     working = subprocess.run(["git", "status", "--porcelain", "--", "rtl"], cwd=ROOT,
                              capture_output=True, check=True)
     if working.stdout:
         return None
-    digest = hashlib.sha256(revision.stdout)
+    revision = subprocess.run(["git", "log", "-1", "--format=%H", "--", "rtl"], cwd=ROOT,
+                              capture_output=True, text=True, check=True)
+    return revision.stdout.strip() or None
+
+
+def input_signature(revision):
+    """Identify the test implementation and committed RTL revision for replay."""
+    if revision is None:
+        return None
+    digest = hashlib.sha256(f"{revision}\n".encode("ascii"))
     for path in (SVA, TB, DV / "vectors.py", DV / "golden.py", DV / "demos.py"):
         digest.update(path.read_bytes())
     return digest.hexdigest()
+
+
+def record_rtl_revision(state):
+    """Record the campaign RTL revision and clear evidence for a different RTL."""
+    revision = rtl_revision()
+    previous_revision = state.get("rtl_revision")
+    if previous_revision and (revision is None or not revision.startswith(previous_revision)):
+        for key in ("runs", "selfcheck", "coverage"):
+            state[key].clear()
+    if revision:
+        state["rtl_revision"] = revision[:7]
+    else:
+        state.pop("rtl_revision", None)
+    return revision
 
 
 def matrix(args, state, *, single=False, collect_coverage=False):
@@ -412,7 +434,9 @@ def matrix(args, state, *, single=False, collect_coverage=False):
         for cfg in CONFIGS for test in TEST_IDS
         if seed == 1 or test not in DIRECTED
     ]
+    revision = record_rtl_revision(state)
     if not single:
+        state.pop("pending_reason", None)
         state["planned_seeds"] = args.seeds
         save_state(state)
     ready = build_questa(args, state)
@@ -425,7 +449,7 @@ def matrix(args, state, *, single=False, collect_coverage=False):
                 log.read_text(encoding="utf-8", errors="replace")):
             instrumented = None
     outcomes = []
-    signature = input_signature() if ready else None
+    signature = input_signature(revision) if ready else None
     reuse = not single and os.environ.get("MINI_NPU_RESUME") == "1" and signature is not None
     if reuse:
         failed_tests = {item["test"] for item in state["runs"].values() if item["status"] == "FAIL"}
@@ -466,7 +490,7 @@ def selfcheck(args, state):
     ready = build_questa(args, state)
     jobs = [(f"A{key:02d}", test, key, "") for key, test in SV_FAULT_CASES.items()]
     jobs.extend((kind, test, 0, kind) for kind, test in SCORE_FAULT_CASES.items())
-    signature = input_signature() if ready else None
+    signature = input_signature(rtl_revision()) if ready else None
     reuse = os.environ.get("MINI_NPU_RESUME") == "1" and signature is not None
     results = []
     for name, test, self_id, score in jobs:
@@ -533,6 +557,7 @@ def main():
     state = load_state()
     ok = True
     if args.action == "ci":
+        record_rtl_revision(state)
         checks = [qualify_golden(state), lint_all(args, state)]
         qualify_first = os.environ.get("MINI_NPU_RESUME") == "1" and all(
             f"{cfg}/{test}/1" in state["runs"] for cfg in CONFIGS for test in TEST_IDS

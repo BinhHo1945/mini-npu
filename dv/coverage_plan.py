@@ -130,6 +130,22 @@ def markdown(value):
     return str(value).replace("|", "\\|").replace("\n", " ")
 
 
+def case_evidence(runs, test, required, success):
+    """Require the stated test's passing-run evidence on both configurations."""
+    pending = []
+    for cfg in ("arr8", "arr16"):
+        matching = [row for row in runs.values() if row["cfg"] == cfg and row["test"] == test]
+        if any(row["status"] == "FAIL" for row in matching):
+            return "FAIL", f"{cfg} {test} has a failing run."
+        hits = {name for row in matching if row["status"] == "PASS"
+                for name, count in row.get("cover", {}).items() if count > 0}
+        if not required <= hits:
+            pending.append(cfg)
+    if pending:
+        return "PENDING", f"Passing {test} coverage evidence is missing for {', '.join(pending)}."
+    return "PASS", success
+
+
 def write_report(root: Path, state: dict, bins: dict) -> bool:
     """Write an auditable report and return the functional sign-off gate."""
     runs = dict(state["runs"])
@@ -151,9 +167,22 @@ def write_report(root: Path, state: dict, bins: dict) -> bool:
     lines.extend(["| Result | Simulation tuples |", "|---|---:|"])
     for status in ("PASS", "FAIL", "BLOCKED", "PENDING"):
         lines.append(f"| {status} | {results[status]} |")
-    lines.extend(["", "## Environment and build", "", "| Check | Result | Evidence |", "|---|---|---|"])
-    for name, item in sorted(state["build"].items()):
-        lines.append(f"| {name} | {item['status']} | {markdown(item['detail'])} |")
+    lines.extend(["", "## Environment and build", "", "| Check | Result | Detail |", "|---|---|---|"])
+    rejection_bins = {name for name in bins["G06"]
+                      if name.startswith(("G06.invalid.", "G06.reserved_opcode."))}
+    t04 = case_evidence(runs, "T04", rejection_bins,
+                           f"Both configurations observed the {len(rejection_bins)} classified rejection bins.")
+    t12 = case_evidence(runs, "T12", {"G12.dma.b_wait"},
+                           "Both configurations checked the completed burst and unchanged suffix on reset.")
+    evidence = {"t04_rejection_coverage": t04, "t12_reset_store_oracle": t12}
+    for name in sorted(state["build"].keys() | evidence.keys()):
+        if name in evidence:
+            status, detail = evidence[name]
+        else:
+            item = state["build"][name]
+            status = item["status"]
+            detail = "—" if item["detail"].endswith(".log") else item["detail"]
+        lines.append(f"| {name} | {status} | {markdown(detail)} |")
     code_coverage = state.get("coverage", {})
     lines.append(f"| RTL code coverage | {code_coverage.get('status', 'PENDING')} | "
                  f"{markdown(code_coverage.get('detail', 'No RTL code coverage result'))} |")
@@ -161,10 +190,20 @@ def write_report(root: Path, state: dict, bins: dict) -> bool:
         lines.extend(["", markdown(item)])
     if code_coverage.get("result"):
         lines.extend(["", "Uncovered RTL code points remain unclassified. "
-                      "The isolation rules allow coverage summaries and port evidence."])
-    lines.extend(["", "## Run matrix", "", "| Configuration | Test | Seed | Result | Evidence |", "|---|---|---:|---|---|"])
+                      "Aggregate FSM counts give no transition identities or reachability evidence. "
+                      "The verification plan records the supplemental port-level replay."])
+    err014, detail = case_evidence(
+        runs, "T06", {"G06.same_edge_push"},
+        "T06 observed an admissible FENCE on the terminating failing read handshake. "
+        "It checked OKAY, queue flush and the completion count.",
+    )
+    lines.extend(["", "## Error precedence", "", "| Scenario | Result | Detail |", "|---|---|---|",
+                  f"| ERR-014 with an otherwise admissible PUSH | {err014} | {detail} |",
+                  "| ERR-014 with an invalid command | OPEN | §9.1 and §9.2 leave OKAY versus SLVERR precedence unresolved. |",
+                  "| ERR-014 with a full target queue | OPEN | §9.1 and §9.2 leave OKAY versus SLVERR precedence unresolved. |",
+                  "", "## Run matrix", "", "| Configuration | Test | Seed | Result |", "|---|---|---:|---|"])
     for item in sorted(runs.values(), key=lambda item: (item["cfg"], item["test"], item["seed"])):
-        lines.append(f"| {item['cfg']} | {item['test']} | {item['seed']} | {item['status']} | {markdown(item['detail'])} |")
+        lines.append(f"| {item['cfg']} | {item['test']} | {item['seed']} | {item['status']} |")
 
     # Sum assertion diagnostics from all ordinary runs. Exclude deliberately corrupted copies.
     lines.extend(["", "## Assertion results", "", "| ID | Attempts | Passed | Failed |",
@@ -236,7 +275,8 @@ def write_report(root: Path, state: dict, bins: dict) -> bool:
     }
     checked = {name for name, item in state["selfcheck"].items() if item["status"] == "PASS"}
     complete = (not holes and not vacuous and not results["FAIL"] and not results["BLOCKED"]
-                and not results["PENDING"] and checker_ids <= checked)
+                and not results["PENDING"] and checker_ids <= checked
+                and all(status == "PASS" for status in (t04[0], t12[0], err014)))
     lines.extend(["", f"Sign-off is {'PASS' if complete else 'PENDING'}.", ""])
     target = root / "dv" / "results" / "summary.md"
     target.parent.mkdir(parents=True, exist_ok=True)

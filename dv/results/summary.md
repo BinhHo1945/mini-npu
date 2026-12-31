@@ -15,12 +15,12 @@ RTL revision: 2c29b41.
 
 | Check | Result | Detail |
 |---|---|---|
-| pytest | PASS | 602 passed in 1.08s |
+| pytest | PASS | 602 passed in 0.66s |
 | questa_compile | PASS | — |
 | questa_dv_lint | PASS | — |
 | questa_lint | PASS | — |
-| t04_rejection_coverage | PASS | Both configurations observed the 20 classified rejection bins after their checks passed. |
-| t12_reset_store_oracle | PASS | Seed 1 replay passed on both configurations after comparing the completed burst and verifying the unchanged suffix. |
+| t04_rejection_coverage | PASS | Both configurations observed the 20 classified rejection bins. |
+| t12_reset_store_oracle | PASS | Both configurations checked the completed burst and unchanged suffix on reset. |
 | verilator_lint_arr16 | PASS | — |
 | verilator_lint_arr8 | PASS | — |
 | RTL code coverage | PASS | Questa DUT code coverage from 24 representative test runs |
@@ -57,7 +57,15 @@ arr16 Toggles                      99696     94973      4723         1    95.26%
 
 arr16 Total coverage (filtered view): 95.36%
 
-Uncovered RTL code points remain unclassified. The isolation rules allow coverage summaries and port evidence.
+Uncovered RTL code points remain unclassified. Aggregate FSM counts give no transition identities or reachability evidence. The verification plan records the supplemental port-level replay.
+
+## Error precedence
+
+| Scenario | Result | Detail |
+|---|---|---|
+| ERR-014 with an otherwise admissible PUSH | PASS | T06 observed an admissible FENCE on the terminating failing read handshake. It checked OKAY, queue flush and the completion count. |
+| ERR-014 with an invalid command | OPEN | §9.1 and §9.2 leave OKAY versus SLVERR precedence unresolved. |
+| ERR-014 with a full target queue | OPEN | §9.1 and §9.2 leave OKAY versus SLVERR precedence unresolved. |
 
 ## Run matrix
 

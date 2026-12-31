@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.8] - 2026-12-30
+
+### Changed
+
+- Report the open same-edge PUSH precedence cases and the supplemental FSM coverage results.
+
+### Fixed
+
+- Generate RTL revision and rejection and reset evidence from CI inputs and passing runs.
+- Preserve checkpoint validity across documentation-only commits.
+
 ## [0.1.7] - 2026-12-30
 
 ### Added

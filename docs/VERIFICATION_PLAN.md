@@ -44,6 +44,7 @@ The keywords **shall**, **shall not**, **should** and **may** follow RFC 2119.
 | Python | MSYS2 UCRT64 Python imports pytest and NumPy. The golden/control unit suite and all default seeded vector generation ran on both configurations. |
 | License | The installed Questa license permits one simulation session at a time. Execute jobs serially. |
 | Code coverage | Questa saves a DUT-only coverage database. Collect one reproducible seed for each testpoint except the concurrency, GEMM stress and soak tests, whose full functional runs remain in the matrix. Exercise instrumented GEMM through the MNIST workload. Use T05 seed 2 to sample DMA geometry separately from the maximum-row workload. Try `vlog +cover` / `vsim -coverage` then Verilator `--coverage`. Use summary results only. Record the reason if neither runs. |
+| FSM transition follow-up | Replayed T07, T08 and T13 at seed 1 on both configurations with DUT-only FSM instrumentation. Merge each configuration's supplemental captures with its original 12-run sample using Questa and compare summary totals. Both configurations remained at 63 of 82 transitions. Keep the 19 misses per configuration open. Summary counts and port evidence do not identify individual transitions or establish their reachability. |
 | Optional SVA | Avoid reliance on bind, cover, assume or restrict. Use explicit instances and antecedent counters. |
 
 ## 3. Traceability matrix
@@ -291,7 +292,7 @@ The equivalent literal SVA sequence for this isolated example is `busy[*47] ##1 
 
 | Reference | Point | Treatment |
 |---|---|---|
-| §9.1, ERR-014 | ERR-014 says a same-edge PUSH with err=0 responds OKAY. §9.1 rejects invalid commands and full queues from pre-edge state. The precedence for an otherwise rejected coincident PUSH needs clarification. | Check ERR-014 with an otherwise admissible command. Leave colliding invalid/full expectations open. |
+| §9.1 and §9.2 ERR-014 | The pre-edge error pin is clear and the failing burst terminates on the PUSH edge. Specify whether an invalid command or a full target queue gets OKAY and discard, or SLVERR with the corresponding REJECT update. | T06 checks an otherwise admissible FENCE on this edge. It verifies OKAY, queue flush and the completion count. The invalid-command and full-queue collisions have no pass/fail test pending clarification. |
 | §8.3, §9.2 | A compute command issued in the failing DMA response cycle must complete. | Check same-edge issue and already-active cases with independent source records. |
 | §3.2, §9.3 | Release reset in the negedge drive window for a stable high value at the first eligible rising edge. | Test first-cycle access and asynchronous output clear separately. |
 | §§4, 7.1, 7.6, 11 | Direct observation limits include DONE wrap, SA wrap, internal phases and reset wiring. In a continuous DMA busy interval the exact retire edge can be ambiguous until the next observable burst or CSR snapshot. | Record exclusions listed in §6. |
