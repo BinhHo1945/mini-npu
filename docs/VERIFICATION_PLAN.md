@@ -4,7 +4,7 @@ The keywords **shall**, **shall not**, **should** and **may** follow RFC 2119.
 
 | Field | Value |
 |---|---|
-| Baseline | NPU-SPEC, version 1.0, frozen 2026-12-29 |
+| Baseline | NPU-SPEC, version 1.1, frozen 2026-12-30 |
 | DUT | `npu_top` |
 | Configurations | `arr8` (ARR=8, PAR=8), `arr16` (ARR=16, PAR=16) |
 
@@ -12,6 +12,7 @@ The keywords **shall**, **shall not**, **should** and **may** follow RFC 2119.
 |---|---|---|
 | 1.0 | 2026-12-30 | Initial verification plan. |
 | 1.1 | 2026-12-30 | Record tool probes, timing qualification and RTL availability. |
+| 1.2 | 2026-12-30 | Specify the ERR-014 checks and coverage required by NPU-SPEC 1.1. |
 
 ## 1. Introduction
 
@@ -175,7 +176,7 @@ Directed seeds are per configuration. The default for random-lite is ten fixed s
 | T03 | Queues and barriers | Verify admission, FIFO and barriers | Hold DMA with AXI delays and run long compute. Fill each FIFO separately and both. FENCE with all engine busy pairs, asymmetric heads, queued followers, chained barriers and concurrent retirements. | Depth and admission sampled before edge. Verify issue, FENCE and retire cycles, count and FIFO result signatures. | QUE-001–006, TIM-010–014, TIM-021, REG-004, OBS-004, OBS-006 | 10 |
 | T04 | Rejections | Exhaust invalid commands and priority | Opcodes 9–15, eight memory codes both directions, zero rows/records, record endpoint and overflow, external end at and past 2^32, stride overflow, all dimension bounds, LINEAR span and ATTN alias errors. Combine invalid, queue full and err. Vary unused bits. | Compare reason priority, response, unaffected architecture and external image, and subsequent accepted work. | ERR-001–007, REG-003, REG-005 | 10 |
 | T05 | DMA | Verify byte and burst geometry | All eight memory codes in legal directions, first/last records, start/end lanes 0–7, 1–16 beats, split bursts and 4 KB crossings including §6.3. External/internal strides zero, overlapping, contiguous and gapped. Ideal and delayed AXI. | Exact transcript, strobe masks, ignored LOAD padding, ascending later-row-wins, whole memory comparison and ideal-response bound. Observe LOAD-only data through compute. | MEM-001–005, DMA-001–010, TIM-020–022, ERR-003, OBS-005 | 10 |
-| T06 | Errors and recovery | Drain burst and flush commands | Both failing responses, each first/interior/last burst, each first/interior/last read beat, mixed failing responses, OKAY/EXOKAY. Include normal/same-edge compute issue, queued work, legal PUSH at failure edge, CTRL and valid recovery. | Drain respected, first code and burst address, e+1 error and flush, correct DONE and compute, no extra burst. Disregard undefined destination bytes. | ERR-001, ERR-010–015, OBS-007 | 10 |
+| T06 | Errors and recovery | Drain burst and flush commands | Both failing responses, each first/interior/last burst, each first/interior/last read beat, mixed failing responses, OKAY/EXOKAY. Include normal/same-edge compute issue, queued work, PUSH at the terminating failure edge with admission, an invalid command, a full DMA or compute queue, and invalid before full priority. Include FENCE targeting either full queue, CTRL and valid recovery. | Drain respected, first code and burst address, e+1 error and flush, correct DONE and compute, no extra burst. Check the PUSH response and REJECT against pre-edge state. Disregard undefined destination bytes. | ERR-001, ERR-010–015, OBS-007 | 10 |
 | T07 | Concurrency | Verify independent execution | Each compute opcode with LOAD and STORE on disjoint or read-only shared records. Vary which engine issues first. Use barriers for dependent work. | Compare with isolated execution. Measure compute cycle count exactly and DMA progress under fair delays. | QUE-002, QUE-004, QUE-006–008, TIM-010–014, TIM-020–023 | 10 |
 | T08 | GEMM | Check integer datapath and layouts | A.1, M=1/15/16/17/63/64, K/N tile neighbors and bounds. Per-column extremes, poisoned tails, zero point, signed ties, both saturations and inverted clamp. Seed Y before partial updates. | Compare Y lanes and untouched records, signed parameters, wide arithmetic, zero masked lanes and exact T. Validate wrap helper with synthetic values in Python. | MEM-001–002, NUM-001–002, NUM-010–014, NUM-072, TIM-011, OBS-001 | 10 |
 | T09 | LINEAR | Check packing, chunks and aliases | A.2, S edges, kb=1–4, slot limits, dst at each source chunk, column-specific bias and extreme scales. | Compare all affected bytes, untouched guards, alias results and T. | MEM-003–004, NUM-020–021, NUM-070–072, TIM-011, OBS-002 | 10 |
@@ -222,7 +223,7 @@ Every applicable bin shall reach 100% in both configurations. Coverage counters 
 | G03 | Every opcode, queue x levels 0–16, fill/drain, simultaneous retirements, FENCE x busy pair x head relation, post-barrier followers. |
 | G04 | Each T formula x configuration x input shape, isolated and continuous busy, issue, retire and QLEVEL/DONE snapshot transitions. |
 | G05 | Legal direction x memory x record boundary x byte lanes, every beat count, 4 KB before/on/across, length splits, both strides x zero/overlap/adjacent/gap, stalls x channel. |
-| G06 | Invalid predicate, legal neighbor, competing priority predicates, either/both queues full, response x direction x burst position, read beat position, same-edge PUSH and CTRL clear/recovery. |
+| G06 | Invalid predicate, legal neighbor, competing priority predicates, either/both queues full, response x direction x burst position, read beat position, same-edge PUSH crossed with admission, invalid, DMA full, compute full, either target of FENCE full, and invalid before full priority. Include CTRL clear and recovery. |
 | G07 | DMA direction x compute opcode x issue order x configuration, separated versus safe concurrency, fair progress. |
 | G08 | SA dimensions x ARR boundary, masked lane classes, per-column parameter extrema, ties, saturation, inverted clamp, A.1. |
 | G09 | VU packing, LINEAR kb/slot boundaries, alias offsets, parameters, S and guards, A.2. |
@@ -292,7 +293,6 @@ The equivalent literal SVA sequence for this isolated example is `busy[*47] ##1 
 
 | Reference | Point | Treatment |
 |---|---|---|
-| §9.1 and §9.2 ERR-014 | The pre-edge error pin is clear and the failing burst terminates on the PUSH edge. Specify whether an invalid command or a full target queue gets OKAY and discard, or SLVERR with the corresponding REJECT update. | T06 checks an otherwise admissible FENCE on this edge. It verifies OKAY, queue flush and the completion count. The invalid-command and full-queue collisions have no pass/fail test pending clarification. |
 | §8.3, §9.2 | A compute command issued in the failing DMA response cycle must complete. | Check same-edge issue and already-active cases with independent source records. |
 | §3.2, §9.3 | Release reset in the negedge drive window for a stable high value at the first eligible rising edge. | Test first-cycle access and asynchronous output clear separately. |
 | §§4, 7.1, 7.6, 11 | Direct observation limits include DONE wrap, SA wrap, internal phases and reset wiring. In a continuous DMA busy interval the exact retire edge can be ambiguous until the next observable burst or CSR snapshot. | Record exclusions listed in §6. |

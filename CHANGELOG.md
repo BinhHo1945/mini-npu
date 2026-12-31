@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.10] - 2026-12-30
+
+### Changed
+
+- Update the verification plan for the SPEC 1.1 coincident PUSH rejection and DMA failure rules.
+
 ## [0.1.9] - 2026-12-30
 
 ### Changed
